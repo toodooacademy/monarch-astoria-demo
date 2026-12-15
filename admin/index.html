@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Owner dashboard · Monarch Astoria Aesthetics (demo)</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/img/butterfly.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Libre+Baskerville&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css"></head><body>
+<div id="login" class="login"><form class="lcard" id="lf">
+<img src="../assets/img/logo-wordmark.png" alt="Monarch Astoria" class="lg">
+<h1>Owner dashboard</h1><p class="mut">Sign in to manage bookings, clients and leads.</p>
+<label>Email<input name="email" type="email" value="admin@example.com" autocomplete="username"></label>
+<label>Password<input name="pw" type="password" value="demo" autocomplete="current-password"></label>
+<div class="lerr" id="lerr">Use the demo account shown below.</div>
+<button class="btn gold" type="submit">Sign in</button>
+<p class="demo">Demo account: <b>admin@example.com</b> / <b>demo</b></p></form></div>
+<div id="app" class="app" hidden>
+<aside class="side" id="side"><div class="sb-brand"><img src="../assets/img/butterfly.png" alt=""><div><b>Monarch Astoria</b><small>Owner dashboard</small></div></div>
+<nav id="tabs">
+<button data-tab="dash" class="on"><i>◎</i>Dashboard</button>
+<button data-tab="cal"><i>▦</i>Calendar</button>
+<button data-tab="clients"><i>☺</i>Clients</button>
+<button data-tab="leads"><i>✉</i>Leads inbox<span class="cnt" id="cLeads"></span></button>
+<button data-tab="dropped"><i>↺</i>Dropped bookings<span class="cnt" id="cDrop"></span></button>
+<button data-tab="stats"><i>↗</i>Visitor stats</button>
+</nav>
+<div class="sb-foot"><a href="../" target="_blank" rel="noopener">View live site ↗</a><a href="../book/" target="_blank" rel="noopener">Open booking ↗</a><button id="reset">Reset demo</button><button id="out">Sign out</button></div></aside>
+<main class="main"><header class="top"><button class="mb" id="mb" aria-label="Menu">☰</button><h1 id="title">Dashboard</h1><span class="pill">Demo data</span></header>
+<div id="view"></div></main></div>
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
+<p class="credit">Demo by TOP Consulting · Preview only, not Monarch Astoria Aesthetics’ official website.</p>
+<script src="../assets/site.js"></script><script src="../assets/data.js"></script><script src="admin.js"></script></body></html>
