@@ -60,7 +60,7 @@ function render(){
     '<button class="btn btn-gold next" id="cf">Confirm booking</button>'}
   if(n===6){var s2=svc(st.service);h='<div class="done"><div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 class="bk-h">You’re booked.</h1><p class="bk-sub">See you soon, '+esc(st.name.split(' ')[0])+'.</p>'+
     '<div class="sum"><div><span>Service</span><b>'+s2.name+'</b></div><div><span>Provider</span><b>'+esc(prov(st.assigned).name)+', FNP-C</b></div><div><span>When</span><b>'+fmtD(st.date,true)+', '+fmtT(st.time)+'</b></div><div><span>Where</span><b>8055 La Mesa Blvd, Suite 101<br>La Mesa, CA 91942</b></div><div><span>Confirmation</span><b>'+st.ref+'</b></div></div>'+
-    '<div class="acts"><button class="btn btn-gold" id="ics">Add to calendar</button><a class="btn btn-ghost" href="../">Back home</a></div>'+
+    '<div class="acts"><button class="btn btn-gold" id="ics">Add to calendar</button><a class="btn btn-ghost" href="../portal/">Sign in to your portal</a><a class="btn btn-ghost" href="../">Back home</a></div>'+
     '<p class="demo-note">Demo booking. Saved to the owner dashboard in this browser. No email, text or payment was sent.</p></div>'}
   V.innerHTML='<div class="pane">'+h+'</div>';bind();track();
   if(n===3){var sel=V.querySelector('.dchip.sel');if(sel&&sel.scrollIntoView)sel.parentNode.scrollLeft=sel.offsetLeft-sel.parentNode.offsetLeft-8}
