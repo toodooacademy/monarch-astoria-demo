@@ -11,11 +11,11 @@ Build a demo redesign of **Monarch Astoria Aesthetics** (La Mesa, CA) that feels
 
 The main pitch: today every "Book now" button on monarchastoria.com sends clients away to a long outside link on Aesthetic Record, a third-party med spa platform:
 
-\`https://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz\`
+`https://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz`
 
 The demo should show that **TOP Consulting can build booking right into their own website**. Clients pick a service, a provider, a date and time, enter their details and get a confirmation, all without leaving the Monarch Astoria site.
 
-Also show an **owner backend demo**, modeled on the shared owner dashboard in the pho demos (\`toodooacademy/pho-demos\`, \`/admin/\`), that covers appointments, clients, leads, visitor stats and dropped bookings.
+Also show an **owner backend demo**, modeled on the shared owner dashboard in the pho demos (`toodooacademy/pho-demos`, `/admin/`), that covers appointments, clients, leads, visitor stats and dropped bookings.
 
 This is a preview for a prospect. It is not their official website, and nobody at the business has been contacted.
 
@@ -52,7 +52,7 @@ Prices: **not found.** The home page service cards show "$0.00", which looks lik
 
 Services page intro: "Thoughtful treatments. Natural-looking results. Care centered around you." and "From advanced skin treatments and injectables to wellness therapies, every service at Monarch Astoria is thoughtfully selected with your individual goals in mind..." (https://monarchastoria.com/services-content)
 
-Note: the product links on the home page (\`/shop-FcVQP/p/...\`) return 404 as of Dec 15, 2026. Another small issue a redesign fixes.
+Note: the product links on the home page (`/shop-FcVQP/p/...`) return 404 as of Dec 15, 2026. Another small issue a redesign fixes.
 
 ### Team
 | Name | Credential | Bio (verbatim, keep their spelling) | Source |
@@ -94,23 +94,24 @@ Because the phone number isn't on their own website, leave it off the public dem
 **Not found.** There are no reviews or testimonials on their website, and a web search found no public reviews for this business. Do not invent any. See the Reviews page rules below.
 
 ### Brand assets
-Base image URL: \`https://images.squarespace-cdn.com/content/v1/6a7e805387c9d508279fb355/\`
+Base image URL: `https://images.squarespace-cdn.com/content/v1/6a7e805387c9d508279fb355/`
 
 | Asset | URL | Notes |
 |---|---|---|
-| Butterfly logo mark | \`2a1daeae-52eb-495d-ade4-cf6fde77f6f5/20260811_monarch_astoria_butterfly_logo.png\` | Gold ornate butterfly, 356×356 |
-| Full logo with wordmark | \`6bd4b3a0-c88b-4129-bfad-782cc37b2125/20260811_monarch_astoria_butterfly_logo+2.png\` | Butterfly above "MONARCH ASTORIA / AESTHETIC NURSING + WELLNESS · TRANSFORMATION" |
-| Portal logo | \`https://armedia.s3.us-west-2.amazonaws.com/be5ae117273153a27c8a6e1a56c5c24c/admin/thumb_Logo_17897698037389667419347493.png\` | Same wordmark, 300×200 |
-| Hero photo | \`323db4e0-9d0c-41cc-a04d-baa23b8caec4/68B4474A-B08B-4F1B-9C36-902F5D0DEEEC.jpg\` | Tam and Rory together in white coats |
-| Tam portrait | \`8a7ee374-39ed-4dbd-92c9-d4db4ae63412/03284DD1-E1B2-4D28-84F2-C4F0D19B3EB8.PNG\` | |
-| Rory portrait | \`c9995ae9-4467-4227-b556-42f9fb93b5f6/tempImage4zrP77.jpg\` | |
-| Botox image | \`5bf45a48-2228-4f1b-a611-e96dbc22ff71/45711908-5C37-4506-98D5-413CF1C39A4C.PNG\` | Injection treatment |
-| Filler image | \`e5601ac1-7821-447f-b81e-e36cc7393fd2/2B06B5D4-5AD1-41C0-B93E-2B2C1B02A02F.PNG\` | |
-| Chemical peel image | \`886f492e-7c4a-4d44-971f-967f219c492c/AB169B7C-6CBF-464B-8265-DB9EE9BB0AAE.PNG\` | |
-| Gallery / treatment photos | \`b526dead-13ce-4ffc-968c-41a09c0989b4/CCF5C1FC-966A-4049-A3F9-054B4BE7E421.png\`, \`7c5a066e-3244-4205-a866-36089b9a2ead/45711908-5C37-4506-98D5-413CF1C39A4C.PNG\`, \`d693a798-523d-4c46-bfd4-dcd6604e34d7/A0D42B71-AB8D-4F9B-8945-5CA7CF09AE4D.png\`, \`ae536f5a-9f6b-42b6-a6ef-6c6b5974749d/6EF4B1A3-CCA3-444A-94B4-08EF40120471.PNG\` | Treatment and consultation photos |
-| Common Questions page image | \`174cfddd-2fe6-4ed8-9e71-93c390b8977b/B8F2F9FE-26C6-498E-B82C-38E6970976EC.PNG\` | |
+| Butterfly logo mark | `2a1daeae-52eb-495d-ade4-cf6fde77f6f5/20260811_monarch_astoria_butterfly_logo.png` | Gold ornate butterfly, 356×356 |
+| Full logo with wordmark | `6bd4b3a0-c88b-4129-bfad-782cc37b2125/20260811_monarch_astoria_butterfly_logo+2.png` | Butterfly above "MONARCH ASTORIA / AESTHETIC NURSING + WELLNESS · TRANSFORMATION" |
+| Portal logo | `https://armedia.s3.us-west-2.amazonaws.com/be5ae117273153a27c8a6e1a56c5c24c/admin/thumb_Logo_17897698037389667419347493.png` | Same wordmark, 300×200 |
+| Hero photo | `323db4e0-9d0c-41cc-a04d-baa23b8caec4/68B4474A-B08B-4F1B-9C36-902F5D0DEEEC.jpg` | Tam and Rory together in white coats |
+| Tam portrait | `3de58f98-f1ba-4302-92ba-264dcd7858f3/6712D11B-7D61-4452-907B-F6AE18586AF7+2.PNG` | |
+| Rory portrait | `8a7ee374-39ed-4dbd-92c9-d4db4ae63412/03284DD1-E1B2-4D28-84F2-C4F0D19B3EB8.PNG` | |
+| Tam & Rory kayaking (About) | `c9995ae9-4467-4227-b556-42f9fb93b5f6/tempImage4zrP77.jpg` | |
+| Botox image | `5bf45a48-2228-4f1b-a611-e96dbc22ff71/45711908-5C37-4506-98D5-413CF1C39A4C.PNG` | Injection treatment |
+| Filler image | `e5601ac1-7821-447f-b81e-e36cc7393fd2/2B06B5D4-5AD1-41C0-B93E-2B2C1B02A02F.PNG` | |
+| Chemical peel image | `886f492e-7c4a-4d44-971f-967f219c492c/AB169B7C-6CBF-464B-8265-DB9EE9BB0AAE.PNG` | |
+| Gallery / treatment photos | `b526dead-13ce-4ffc-968c-41a09c0989b4/CCF5C1FC-966A-4049-A3F9-054B4BE7E421.png`, `7c5a066e-3244-4205-a866-36089b9a2ead/45711908-5C37-4506-98D5-413CF1C39A4C.PNG`, `d693a798-523d-4c46-bfd4-dcd6604e34d7/A0D42B71-AB8D-4F9B-8945-5CA7CF09AE4D.png`, `ae536f5a-9f6b-42b6-a6ef-6c6b5974749d/6EF4B1A3-CCA3-444A-94B4-08EF40120471.PNG` | Treatment and consultation photos |
+| Common Questions page image | `174cfddd-2fe6-4ed8-9e71-93c390b8977b/B8F2F9FE-26C6-498E-B82C-38E6970976EC.PNG` | |
 
-Add \`?format=1500w\` to Squarespace image URLs for full size. Download the images into the repo (\`assets/img/\`) instead of hotlinking.
+Add `?format=1500w` to Squarespace image URLs for full size. Download the images into the repo (`assets/img/`) instead of hotlinking.
 
 **Brand colors**
 - Logo gold: about **#BF8D2F** (sampled from the logo)
@@ -127,12 +128,12 @@ Add \`?format=1500w\` to Squarespace image URLs for full size. Download the imag
 
 ## 3. Their current booking setup (Aesthetic Record)
 
-- Every "Book now", "Book a Free Consult" and "Book a Consultation" button on the site links out to Aesthetic Record online booking: \`https://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz\`.
-- **Broken link:** the Filler card's "Book a Free Consult" button points to a malformed address, \`https://belop.myaestheticrecord.com/online-bookinghttps://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz\`.
-- Kevin's link, \`https://monarchastoria.myaestheticrecord.com/login\`, is the Aesthetic Record **patient portal** login for "Monarch Astoria Aesthetic Nursing & Wellness Inc." The page loads as an app shell. We did not sign in or create an account.
+- Every "Book now", "Book a Free Consult" and "Book a Consultation" button on the site links out to Aesthetic Record online booking: `https://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz`.
+- **Broken link:** the Filler card's "Book a Free Consult" button points to a malformed address, `https://belop.myaestheticrecord.com/online-bookinghttps://monarchastoria.myaestheticrecord.com/online-booking/h/MV8zNDE4NF9jbGluaWNz`.
+- Kevin's link, `https://monarchastoria.myaestheticrecord.com/login`, is the Aesthetic Record **patient portal** login for "Monarch Astoria Aesthetic Nursing & Wellness Inc." The page loads as an app shell. We did not sign in or create an account.
 - The online booking page is titled "Online Booking" and loads a payment library (Clearent), so booking there may involve card or deposit payments. We couldn't read the booking steps themselves.
 - Aesthetic Record describes its patient portal as offering digital intake and consent forms, upcoming and past appointments, treatment history, pre- and post-treatment instructions, and a patient wallet for payments, deposits and memberships (https://www.aestheticrecord.com/patient-portal/). That describes the product in general; we did not confirm which parts this practice has turned on.
-- The site also has a Squarespace cart (\`/cart\`) and an \`/appointments\` page titled "Reserve Your Consultation" that links to the same outside booking page.
+- The site also has a Squarespace cart (`/cart`) and an `/appointments` page titled "Reserve Your Consultation" that links to the same outside booking page.
 
 **How to use this in the demo:** don't criticize Aesthetic Record by name on the site. Just make booking feel seamless on their own site. A small "Owner dashboard" link can show the owner side.
 
@@ -142,7 +143,7 @@ Add \`?format=1500w\` to Squarespace image URLs for full size. Download the imag
 
 Suggested structure (static HTML/CSS/JS, like pho-demos):
 
-\`\`\`
+```
 /                      Home
 /services/             Services & treatments
 /about/                About & team
@@ -151,14 +152,14 @@ Suggested structure (static HTML/CSS/JS, like pho-demos):
 /book/                 Built-in booking flow
 /admin/                Owner backend demo
 /assets/               CSS, JS, images
-\`\`\`
+```
 
-Shared header: logo, Services, About, Reviews, Contact, and a gold **Book** button that goes to \`/book/\` (never to the outside link). Sticky bottom "Book" bar on mobile.
+Shared header: logo, Services, About, Reviews, Contact, and a gold **Book** button that goes to `/book/` (never to the outside link). Sticky bottom "Book" bar on mobile.
 
 ### Home
 - Big headline using their tagline: "Refined Results, Naturally You."
 - Hero photo of Tam and Rory, with a subtle animated butterfly or gold line accent.
-- Primary button "Book now" to \`/book/\`; secondary "View services".
+- Primary button "Book now" to `/book/`; secondary "View services".
 - Compact icon cards for the five services (Botox, Filler, Chemical Peel, Weight Management, Skin & Peptides), each linking to booking with that service preselected.
 - Short intro copy, Meet the Team preview, hours strip, location.
 
@@ -166,7 +167,7 @@ Shared header: logo, Services, About, Reviews, Contact, and a gold **Book** butt
 - One section per service with their photo and description.
 - No prices (none are public). Optional line: "Pricing discussed at your consultation."
 - Weight Management keeps "Initial weight management consultation: coming soon".
-- Each service has a "Book" button that opens \`/book/\` with that service selected.
+- Each service has a "Book" button that opens `/book/` with that service selected.
 
 ### About & team
 - About Us and Our Philosophy text, verbatim.
@@ -182,7 +183,7 @@ Shared header: logo, Services, About, Reviews, Contact, and a gold **Book** butt
 - Embedded map for 8055 La Mesa Blvd, Suite 101, La Mesa, CA 91942 (OpenStreetMap or Google Maps embed; no API key needed).
 - Short contact / question form that feeds the owner dashboard **lead inbox** (stored in localStorage for the demo). Do not send anything anywhere.
 
-### Built-in booking flow (\`/book/\`)
+### Built-in booking flow (`/book/`)
 A step-by-step flow, all on the site, mobile-first, with a progress indicator and Back button:
 
 1. **Service**: Botox, Filler, Chemical Peel, Weight Management, Skin & Peptides. Preselect when arriving from a service card.
@@ -193,19 +194,19 @@ A step-by-step flow, all on the site, mobile-first, with a progress indicator an
 6. **Confirmation**: "You're booked" screen with the summary and an "Add to calendar" (.ics download) option. Label it clearly as a demo booking.
 
 Demo behavior:
-- Save bookings in \`localStorage\` so they show up in the owner dashboard in the same browser.
+- Save bookings in `localStorage` so they show up in the owner dashboard in the same browser.
 - No real emails, texts, payments or network calls.
 - Don't collect medical history or health details in the demo.
 - **Dropped bookings:** if a visitor starts booking and leaves before confirming, record the step they reached (service, provider, date/time chosen, whether contact details were entered) as a dropped booking in the dashboard. Store only what the demo needs; for contact details, store that they were entered, or a masked version.
 
 ---
 
-## 5. Owner backend demo (\`/admin/\`)
+## 5. Owner backend demo (`/admin/`)
 
-Model it on the pho shared owner dashboard: https://toodooacademy.github.io/pho-demos/admin/ (source in \`toodooacademy/pho-demos/admin/\`). Same pattern:
-- Light sign-in screen with demo credentials shown on the page (pho uses \`admin@example.com\` / \`demo\`).
+Model it on the pho shared owner dashboard: https://toodooacademy.github.io/pho-demos/admin/ (source in `toodooacademy/pho-demos/admin/`). Same pattern:
+- Light sign-in screen with demo credentials shown on the page (pho uses `admin@example.com` / `demo`).
 - Sidebar or tab navigation, "View live site ↗", "Reset demo", "Sign out".
-- All demo state in \`localStorage\`, with a visible **"Sample data"** label on any sample numbers.
+- All demo state in `localStorage`, with a visible **"Sample data"** label on any sample numbers.
 
 Sections:
 1. **Dashboard**: today's appointments, upcoming appointments, new leads, dropped bookings to follow up, site visits. Real demo bookings and leads from this browser appear alongside sample entries marked SAMPLE.
@@ -223,7 +224,7 @@ Keep the backend light in style too. No dark sidebar.
 ## 6. Design rules
 - Light, Apple-style look. **No dark sections** anywhere, including footer and admin.
 - Big headlines, generous white space.
-- Animated visuals: gentle fades and slides on scroll, a subtle butterfly or gold shimmer accent, smooth step transitions in booking. Respect \`prefers-reduced-motion\`.
+- Animated visuals: gentle fades and slides on scroll, a subtle butterfly or gold shimmer accent, smooth step transitions in booking. Respect `prefers-reduced-motion`.
 - Compact icon cards, minimal text.
 - **No meta copy**: no text describing the website itself, no "welcome to our website" filler.
 - Mobile-first; check at 375 px wide and on desktop.
@@ -238,7 +239,7 @@ Keep the backend light in style too. No dark sidebar.
 - Don't contact the business or submit any forms on their real site.
 
 ## 8. Hosting
-- GitHub Pages from the \`main\` branch, root folder, with a \`.nojekyll\` file (same as pho-demos).
+- GitHub Pages from the `main` branch, root folder, with a `.nojekyll` file (same as pho-demos).
 - Expected live URLs:
   - Site: https://toodooacademy.github.io/monarch-astoria-demo/
   - Booking: https://toodooacademy.github.io/monarch-astoria-demo/book/
@@ -249,7 +250,7 @@ Keep the backend light in style too. No dark sidebar.
 - [ ] Their real logo, colors, photos, team, services, hours, address, email and social links are used.
 - [ ] No prices are shown, since none are public.
 - [ ] No invented reviews, staff, or stats on the public pages.
-- [ ] Every Book button stays on the site and opens \`/book/\`; none link to myaestheticrecord.com.
+- [ ] Every Book button stays on the site and opens `/book/`; none link to myaestheticrecord.com.
 - [ ] Booking works end to end on mobile and desktop: service → provider → date & time → details → review → confirmation.
 - [ ] The date picker only offers Mondays, Fridays and the 4th Saturday of the month, 9:00 AM–3:00 PM.
 - [ ] A completed demo booking appears in the owner dashboard calendar.
