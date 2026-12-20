@@ -26,16 +26,18 @@ var I={
  share:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg>',
  video:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
  book:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>',
- chev:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+ chev:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+ users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 19a5 5 0 0 1 5-4.5"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>'
 };
 var GROUPS=[
- ['Clinic',[['appts','Appointments','cal'],['forms','Client forms','form'],['remind','Form reminders','bell'],['inq','Client inquiries','mail'],['drop','Unfinished bookings','undo']]],
+ ['Clinic',[['appts','Appointments','cal'],['clients','Master Client Database','users'],['forms','Client forms','form'],['remind','Form reminders','bell'],['inq','Client inquiries','mail'],['drop','Unfinished bookings','undo'],['security','Security & Access','shield']]],
  ['Services & Billing',[['treat','Treatments','spark'],['hours','Hours & availability','clock'],['member','Memberships','crown'],['pay','Payments & deposits','card']]],
  ['Marketing',[['promos','Promotions','tag'],['seo','SEO & Analytics','search'],['social','Social Media','share']]],
  ['Landing Pages',[['portfolio','Before & After Portfolio','video'],['journal','Journal','book']]]
 ];
 var LABEL={};GROUPS.forEach(function(g){g[1].forEach(function(t){LABEL[t[0]]=t[1]})});
-LABEL.forms='Client Forms';LABEL.seo='SEO & Analytics';LABEL.social='Social Media';LABEL.portfolio='Before & After Portfolio';LABEL.journal='Journal';
+LABEL.clients='Master Client Database';LABEL.security='Security & Access';LABEL.forms='Client Forms';LABEL.seo='Analytics & Earnings';LABEL.social='Social Media';LABEL.portfolio='Before & After Portfolio';LABEL.journal='Journal';
 function curTab(){var b=document.querySelector('#tabs button.on');return b?b.dataset.tab:'appts'}
 function buildNav(){
   var nav=document.getElementById('tabs');if(!nav||nav.dataset.grouped)return;
@@ -84,13 +86,15 @@ function srcPill(s){return '<span class="src-pill '+srcClass(s)+'">'+esc(s||'Dir
 function fmtDT(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 var PAGES=['/','/services/','/about/','/portfolio/','/journal/','/reviews/','/contact/','/book/','/portal/'];
 function analytics(){var d=load();var V=(d.visits||[]).map(function(v){if(v.path)return v;var p=v.p||'/';p=p.replace(/index\.html$/,'');if(p.charAt(0)!=='/')p='/'+p;return {t:v.t,path:p,source:v.ref==='link'?'Referral':'Direct',campaign:'',landing:p}});return {visits:V,leads:(d.capLeads||[]),bookings:d.bookings||[]}}
+R_CUSTOM.clients=function(){return window.MACRM?window.MACRM.renderClients():'<div class="panel">Loading client database...</div>'};
+R_CUSTOM.security=function(){return window.MACRM?window.MACRM.renderSecurity():'<div class="panel">Loading security settings...</div>'};
 R_CUSTOM.seo=function(){
   var S=C.seo(),A=analytics(),V0=A.visits,L=A.leads;
   var bySrc={};V0.forEach(function(v){var k=v.source||'Direct';if(v.campaign)k=k+' · '+v.campaign;bySrc[k]=(bySrc[k]||0)+1});
   var srcRows=Object.keys(bySrc).map(function(k){return [k,bySrc[k]]}).sort(function(a,b){return b[1]-a[1]});
   var top=srcRows.length?srcRows[0][0]:'—', max=srcRows.length?srcRows[0][1]:1;
   var partial=L.filter(function(l){return l.stage==='Partial fill'}).length;
-  var h='<div class="kpis mk-kpis"><div class="kpi"><span>Total page visits</span><b>'+V0.length+'</b><small>Recorded in this browser</small></div>'+
+  var h=(window.MACRM?window.MACRM.renderEarningsAndTop20():'')+'<div class="kpis mk-kpis"><div class="kpi"><span>Total page visits</span><b>'+V0.length+'</b><small>Recorded in this browser</small></div>'+
    '<div class="kpi"><span>Top source</span><b class="kpi-src">'+esc(top)+'</b><small>'+(srcRows.length?srcRows[0][1]+' visits':'No visits yet')+'</small></div>'+
    '<div class="kpi"><span>Captured leads (all pages)</span><b>'+L.length+'</b><small>Forms, partial fills & promos</small></div>'+
    '<div class="kpi"><span>Partial fills caught</span><b>'+partial+'</b><small>Left before submitting</small></div></div>';
@@ -238,6 +242,7 @@ function pairs(t){return t.split('\n').map(function(l){var i=l.indexOf('|');retu
 
 /* ================= bindings ================= */
 function bindCustom(){
+  if(window.MACRM){if(curTab()==='clients')window.MACRM.bindClients();if(curTab()==='security')window.MACRM.bindSecurity();if(curTab()==='seo')window.MACRM.bindTop20Links();}
   // SEO
   var ss=document.getElementById('seoSave');if(ss)ss.onclick=function(){C.saveSeo(collectSeo());toast('Saved ✓');show('seo')};
   V.querySelectorAll('[data-kwdel]').forEach(function(b){b.onclick=function(){var S=collectSeo();S.keywords.splice(+b.dataset.kwdel,1);C.saveSeo(S);toast('Saved ✓');show('seo')}});
@@ -302,7 +307,7 @@ function bindCustom(){
 buildNav();
 // count badges for forms etc were set by admin render before regroup; recompute via clicking current tab
 var top=document.querySelector('.top');
-if(top&&!document.getElementById('viewLive')){var a=document.createElement('a');a.id='viewLive';a.className='btn sm view-live';a.href='../';a.target='_blank';a.rel='noopener';a.textContent='View Live Site ↗';top.insertBefore(a,top.querySelector('.lockbtn'))}
+if(top&&!document.getElementById('viewLive')){var a=document.createElement('a');a.id='viewLive';a.className='btn sm view-live';a.href='../';a.target='_blank';a.rel='noopener';a.textContent='View Live Site ↗';(function(){var lb=top.querySelector('.lockbtn');if(lb&&lb.parentNode)lb.parentNode.insertBefore(a,lb);else top.appendChild(a)})()}
 var startTab='appts';try{startTab=sessionStorage.getItem('ma_admin_custom')||(JSON.parse(sessionStorage.getItem('ma_owner_ui')||'{}').tab)||'appts'}catch(e){}
 if(R_CUSTOM[startTab])show(startTab);else{markOn(startTab)}
 // when original tabs render, keep labels pretty

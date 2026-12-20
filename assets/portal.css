@@ -200,3 +200,16 @@ button.ph-forms.pf-toggle:hover{border-color:#e2cfa9}
  #printSheet .ps-sig b{font-family:"Libre Baskerville",Georgia,serif;font-style:italic;font-size:18px;color:#8a6418}
  #printSheet .ps-foot{margin-top:24px;font-size:10px;color:#777;font-family:Arial,sans-serif}
 }
+
+/* Mobile inset fix for Current Appointment champagne container */
+.cur-box{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+.cur-grid{grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.cur-grid>*,.cur-grid .ph-visit,.cur-grid .ph-forms,.cur-grid .pf-list,.pf-row{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}
+.cur-grid .ph-visit>div,.cur-grid .ph-forms>div:not(.ring){min-width:0;overflow-wrap:anywhere}
+@media(max-width:460px){
+  .cur-box{padding:14px 12px 12px}
+  .cur-grid .ph-visit,.cur-grid .ph-forms{padding:12px;gap:10px}
+  .pf-list{padding:8px}
+  .pf-row{flex-wrap:wrap;gap:8px 10px;padding:10px}
+  .pf-acts{width:100%;justify-content:flex-end;flex-wrap:wrap;padding-left:36px}
+}

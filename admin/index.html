@@ -1,35 +1,109 @@
 <!doctype html>
-<html lang="en" class="pin-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Owner backend · Monarch Astoria Aesthetics</title><meta name="robots" content="noindex">
+<html lang="en" class="auth-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Owner backend · Monarch Astoria Aesthetics</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="../assets/img/butterfly.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Libre+Baskerville&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="marketing.css">
 <link rel="stylesheet" href="../assets/tiers.css"><link rel="stylesheet" href="../assets/super.css">
+<link rel="stylesheet" href="admin-crm.css">
 </head><body>
-<div id="pin-gate" role="dialog" aria-modal="true" aria-labelledby="pg-title">
- <div class="pg-card">
-  <img src="../assets/img/logo-wordmark.png" alt="Monarch Astoria Aesthetics" class="pg-logo">
-  <p class="pg-eyebrow">Owner backend</p>
-  <h1 id="pg-title">Enter your PIN</h1>
-  <p class="pg-sub">Appointments, treatments, hours and inquiries.</p>
-  <div class="pg-boxes" id="pg-boxes">
-   <div class="pg-box"><i></i></div><div class="pg-box"><i></i></div><div class="pg-box"><i></i></div><div class="pg-box"><i></i></div>
-   <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" autofocus>
+
+<!-- Layer 1: Admin Sign-In (Email + Password + Two-Factor Authentication / 2FA) -->
+<div id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="ag-title">
+ <div class="ag-card">
+  <img src="../assets/img/logo-wordmark.png" alt="Monarch Astoria Aesthetics" class="ag-logo">
+  <p class="ag-eyebrow">Owner &amp; Staff Backend</p>
+  <h1 id="ag-title">Sign in to Admin</h1>
+  <p class="ag-sub">Protected with staff credentials and two-factor authentication. Client charts require a separate daily PIN.</p>
+
+  <div class="ag-steps" aria-label="Sign-in steps">
+   <span class="ag-step on" id="ag-st1"><i>1</i> Email &amp; Password</span>
+   <span class="ag-step" id="ag-st2"><i>2</i> 2FA Verification</span>
   </div>
-  <div class="pg-err" id="pg-err" role="alert" aria-live="polite"></div>
-  <div class="pg-pad" id="pg-pad">
+
+  <!-- Step 1: Email + Password -->
+  <div id="ag-step1">
+   <form class="ag-form" id="ag-form1" autocomplete="off">
+    <div class="ag-field">
+     <label for="ag-email">Staff email</label>
+     <input id="ag-email" type="email" placeholder="tam@monarchastoria.com" required autocomplete="username">
+    </div>
+    <div class="ag-field">
+     <label for="ag-pass">Password</label>
+     <input id="ag-pass" type="password" placeholder="Enter your password" required autocomplete="current-password">
+    </div>
+    <div class="ag-err" id="ag-err1" role="alert" aria-live="polite"></div>
+    <button type="submit" class="ag-btn">Continue to 2FA</button>
+   </form>
+  </div>
+
+  <!-- Step 2: 6-Digit Two-Factor Authentication (2FA) -->
+  <div id="ag-step2" hidden>
+   <div class="ag-2fa-tabs" role="tablist">
+    <button type="button" class="on" data-2fa-m="app">Authenticator App</button>
+    <button type="button" data-2fa-m="email">Email Code</button>
+   </div>
+   <p class="ag-sub" id="ag-2fa-desc" style="margin-bottom:12px">Enter the 6-digit code from your authenticator app.</p>
+   <form class="ag-form" id="ag-form2" autocomplete="off">
+    <div class="ag-otp" aria-label="6-digit 2FA verification code">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+    </div>
+    <p class="ag-hint">Preview mode: enter any 6-digit code (e.g. <b>123456</b>)</p>
+    <div class="ag-err" id="ag-err2" role="alert" aria-live="polite"></div>
+    <div class="ag-row">
+     <button type="button" class="ag-btn sec" id="ag-back">Back</button>
+     <button type="submit" class="ag-btn">Verify &amp; Sign In</button>
+    </div>
+   </form>
+  </div>
+
+  <div class="ag-divider"><span>Demo walkthrough</span></div>
+  <button type="button" class="ag-preview-btn" id="ag-preview">Quick Preview Sign-In</button>
+  <p class="ag-sec-note">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>
+   Session-only sign-in · Auto-locks private records on inactivity
+  </p>
+ </div>
+</div>
+
+<!-- Layer 2: Additional Daily Rotating Client Details / Clinical Vault PIN Modal -->
+<div id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vm-title" hidden>
+ <div class="vm-card">
+  <button type="button" class="vm-x" id="vm-close" aria-label="Close">×</button>
+  <div class="vm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+  <h2 id="vm-title">Client Details PIN</h2>
+  <p class="vm-sub">Enter today’s daily rotating PIN to unlock clinical summaries and private client records.</p>
+  <div class="vm-meta">
+   <span class="vm-badge" id="vm-pattern">Daily Pattern: Preview Fixed</span>
+   <span class="vm-badge hint" id="vm-hint">Preview PIN: 2468</span>
+  </div>
+  <div class="vm-boxes" id="vm-boxes">
+   <div class="vm-box"><i></i></div><div class="vm-box"><i></i></div><div class="vm-box"><i></i></div><div class="vm-box"><i></i></div>
+   <input id="vm-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit Client Details PIN">
+  </div>
+  <div class="vm-err" id="vm-err" role="alert" aria-live="polite"></div>
+  <div class="vm-pad" id="vm-pad">
    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-   <button type="button" class="alt" data-k="clear" aria-label="Clear">Clear</button><button type="button" data-k="0">0</button><button type="button" class="alt" data-k="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9l6 6M18 9l-6 6"/></svg></button>
+   <button type="button" class="alt" data-k="clear">Clear</button><button type="button" data-k="0">0</button><button type="button" class="alt" data-k="del">⌫</button>
   </div>
  </div>
 </div>
+
 <div id="app" class="app">
 <aside class="side" id="side"><div class="sb-brand"><img src="../assets/img/butterfly.png" alt=""><div><b>Monarch Astoria</b><small>Owner backend</small></div></div>
 <nav id="tabs">
 <button data-tab="appts" class="on"><i>▦</i>Appointments<span class="cnt" id="cAppt"></span></button>
+<button data-tab="clients"><i>◎</i>Master Client Database</button>
 <button data-tab="treat"><i>✦</i>Treatments</button>
 <button data-tab="hours"><i>◷</i>Hours &amp; availability</button>
 <button data-tab="inq"><i>✉</i>Client inquiries<span class="cnt" id="cInq"></span></button>
@@ -39,55 +113,13 @@
 <button data-tab="forms"><i>☑</i>Client forms<span class="cnt" id="cForms"></span></button>
 <button data-tab="remind"><i>◔</i>Form reminders</button>
 <button data-tab="drop"><i>↺</i>Unfinished bookings<span class="cnt" id="cDrop"></span></button>
+<button data-tab="security"><i>◈</i>Security &amp; Access</button>
 </nav>
-<div class="sb-foot"><a href="../" target="_blank" rel="noopener">View website ↗</a><a href="../book/" target="_blank" rel="noopener">Open booking ↗</a><button type="button" data-lock>Lock</button></div></aside>
-<main class="main"><header class="top"><button class="mb" id="mb" aria-label="Menu">☰</button><h1 id="title">Appointments</h1><button type="button" class="lockbtn" data-lock aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Lock</button></header>
+<div class="sb-foot"><a href="../" target="_blank" rel="noopener">View website ↗</a><a href="../book/" target="_blank" rel="noopener">Open booking ↗</a><button type="button" data-lock>Sign out</button></div></aside>
+<main class="main"><header class="top"><button class="mb" id="mb" aria-label="Menu">☰</button><h1 id="title">Appointments</h1><button type="button" class="lockbtn" data-lock aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Sign out</button></header>
 <div id="view"></div>
 <p class="acredit"><span class="tc-mark" aria-hidden="true"></span>Website by TOP Consulting</p></main></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
-<script src="../assets/site.js"></script><script src="../assets/data.js"></script><script src="../assets/client.js"></script><script>try{var u=JSON.parse(sessionStorage.getItem("ma_owner_ui")||"{}");if(["seo","social","portfolio","journal"].indexOf(u.tab)>=0){sessionStorage.setItem("ma_admin_custom",u.tab);u.tab="appts";sessionStorage.setItem("ma_owner_ui",JSON.stringify(u))}}catch(e){}</script><script src="../assets/tiers.js"></script><script src="../assets/mail.js"></script><script src="admin.js"></script><script src="../assets/content.js"></script><script src="marketing.js"></script>
-<script>
-(function(){
-  var HASH = 'a1fb4e703a9ef1fa4936801721ff285a97ac85330856674412e054892afe6972';
-  var KEY = 'ma-owner-pin-ok';
-  var root = document.documentElement;
-  var input = document.getElementById('pin-input');
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('#pg-boxes .pg-box'));
-  var wrap = document.getElementById('pg-boxes');
-  var err = document.getElementById('pg-err');
-  var busy = false;
-  function unlocked(){ try { return sessionStorage.getItem(KEY) === HASH; } catch(e){ return false; } }
-  function setUnlocked(v){ try { v ? sessionStorage.setItem(KEY, HASH) : sessionStorage.removeItem(KEY); } catch(e){} }
-  function unlock(){ setUnlocked(true); root.classList.remove('pin-locked'); input.value = ''; draw(); window.dispatchEvent(new Event('ma-unlocked')); window.dispatchEvent(new Event('resize')); }
-  function lock(){ setUnlocked(false); root.classList.add('pin-locked'); input.value = ''; err.textContent = ''; draw(); setTimeout(function(){ try { input.focus(); } catch(e){} }, 30); }
-  function draw(){ var n = input.value.length; boxes.forEach(function(b,i){ b.classList.toggle('filled', i < n); b.classList.toggle('next', i === n && root.classList.contains('pin-locked')); }); }
-  function sha256(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
-  function fail(msg){ err.textContent = msg; wrap.classList.remove('err'); void wrap.offsetWidth; wrap.classList.add('err'); input.value = ''; draw(); setTimeout(function(){ wrap.classList.remove('err'); }, 450); input.focus(); }
-  function submit(){
-    if (busy) return;
-    var v = input.value;
-    if (v.length < 4) { err.textContent = 'Enter all 4 digits.'; return; }
-    if (!(window.crypto && crypto.subtle)) { fail('Please open this page over a secure (https) connection.'); return; }
-    busy = true;
-    sha256(v).then(function(hx){ busy = false; if (hx === HASH) { err.textContent = ''; unlock(); } else fail('That PIN did not match. Please try again.'); }, function(){ busy = false; fail('Could not check the PIN. Please try again.'); });
-  }
-  input.addEventListener('input', function(){ input.value = input.value.replace(/\D/g, '').slice(0, 4); if (err.textContent) err.textContent = ''; draw(); if (input.value.length === 4) submit(); });
-  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-  document.getElementById('pg-pad').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b || busy) return;
-    var k = b.getAttribute('data-k');
-    if (k === 'clear') input.value = '';
-    else if (k === 'del') input.value = input.value.slice(0, -1);
-    else if (input.value.length < 4) input.value += k;
-    if (err.textContent) err.textContent = '';
-    draw(); input.focus();
-    if (input.value.length === 4 && /^\d$/.test(k)) submit();
-  });
-  wrap.addEventListener('click', function(){ input.focus(); });
-  document.querySelectorAll('[data-lock]').forEach(function(b){ b.addEventListener('click', lock); });
-  if (unlocked()) { root.classList.remove('pin-locked'); } else { root.classList.add('pin-locked'); setTimeout(function(){ input.focus(); }, 50); }
-  draw();
-})();
-</script>
+<script src="../assets/site.js"></script><script src="../assets/data.js"></script><script src="../assets/client.js"></script><script>try{var u=JSON.parse(sessionStorage.getItem("ma_owner_ui")||"{}");if(["seo","social","portfolio","journal","clients","security"].indexOf(u.tab)>=0){sessionStorage.setItem("ma_admin_custom",u.tab);u.tab="appts";sessionStorage.setItem("ma_owner_ui",JSON.stringify(u))}}catch(e){}</script><script src="../assets/tiers.js"></script><script src="../assets/mail.js"></script><script src="admin-crm.js"></script><script src="admin.js"></script><script src="../assets/content.js"></script><script src="marketing.js"></script>
 <script src="tiers-admin.js"></script><script src="../assets/super.js"></script><script src="super-admin.js"></script>
 </body></html>
