@@ -2,6 +2,15 @@
 'use strict';
 var X=MA.x,R=document.getElementById('ptRoot');
 var SESS='ma_portal_session';
+var PI={clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4M9 17h6"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8 3C20 15.4 12 20 12 20z"/><path d="M7 12h2l1.5-2.5L12.5 14l1.5-2h3"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',syr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9L9 19l-4 1 1-4L16 6zM14 8l2 2M11 11l2 2"/></svg>',drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/></svg>',spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 3 8 2-4h7"/></svg>',steth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="11" r="2"/></svg>',crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8z"/></svg>',cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
+
+var FSHORT={registration:['Registration','clip'],history:['Medical History','heart'],hipaa:['HIPAA & Policy','shield'],photo:['Photo Consent','cam'],neuro:['Botox Consent','syr'],filler:['Filler Consent','drop'],peel:['VI Peel Consent','spark'],weight:['Weight Management','scale'],gfe:['Good Faith Exam','steth']};
+function ring(pct,label,sub){var r=34,c=2*Math.PI*r;return '<div class="ring" role="img" aria-label="'+esc(label+(sub?' '+sub:''))+'"><svg viewBox="0 0 80 80"><circle class="rg-bg" cx="40" cy="40" r="'+r+'"/><circle class="rg-fg" cx="40" cy="40" r="'+r+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-pct/100)).toFixed(1)+'"/></svg><div class="rg-t"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>'}
+function provPics(b,cls){if(!b)return '';cls=cls||'';
+  if(b.pref==='any')return '<span class="pp-duo '+cls+'"><img src="../assets/img/rory.jpg" alt="Rory Skopek, NP"><img src="../assets/img/tam.jpg" alt="Tam Skopek, NP"></span>';
+  var id=b.provider;return '<span class="pp-one '+cls+'"><img src="../assets/img/'+(id==='rory'?'rory':'tam')+'.jpg" alt="'+esc(provName(id))+'"></span>'}
+function provBadge(b){if(!b)return '';if(b.pref==='any')return 'Tam or Rory Skopek, NP';return 'Your provider · '+provName(b.provider)}
+function shortD(s){if(!s)return ['',''];var a=s.split('-'),d=new Date(+a[0],+a[1]-1,+a[2]);return [d.toLocaleDateString('en-US',{month:'short'}).toUpperCase(),String(d.getDate()),d.toLocaleDateString('en-US',{weekday:'short'})]}
 function esc(s){return X.esc(s)}
 function svcName(id){var S=MA.settings.services();for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i].name;return id||''}
 function provName(id){return id==='tam'?'Tam Skopek, NP':id==='rory'?'Rory Skopek, NP':'First available'}
@@ -28,7 +37,7 @@ function auth(){
   var h='<div class="pt-login"><div class="pt-lcard"><img class="mark" src="../assets/img/butterfly.png" alt=""><div class="eyebrow" style="text-align:center">Client portal</div><h1>'+(isAct?'Activate your portal':'Welcome back')+'</h1>'+
    '<div class="seg pt-tabs" role="tablist"><button type="button" data-tab="signin" class="'+(!isAct?'on':'')+'">Sign in</button><button type="button" data-tab="activate" class="'+(isAct?'on':'')+'">First time? Activate</button></div>';
   if(!isAct){
-    h+='<form id="si" novalidate><p class="mut" style="text-align:center;margin-bottom:12px">Sign in with your email and portal password.</p>'+
+    h+='<form id="si" novalidate>'+
      '<div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" inputmode="email" autocomplete="username" value="'+esc(pending)+'"></div>'+
      '<div class="field"><label for="siPw">Password</label><input id="siPw" type="password" autocomplete="current-password"></div>'+
      '<div class="pt-err" id="siErr">'+(notice?esc(notice):'')+'</div><button class="btn btn-gold" type="submit">Sign in</button></form>';
@@ -36,13 +45,13 @@ function auth(){
     var p=pending?X.profile(pending):null, bk=pending?bookingsFor(pending)[0]:null;
     if(pending&&known(pending)&&!(p&&p.pwHash)){
       var nm=(p&&p.name)||(bk&&bk.name)||'', ph=(p&&p.phone)||(bk&&bk.phone)||'', up=upcomingFor(pending)[0]||bk;
-      h+='<form id="act" novalidate><p class="mut" style="text-align:center;margin-bottom:12px">Create a password to unlock your extra discount, VIP pricing and pre-visit medical forms.</p>'+
+      h+='<form id="act" novalidate>'+
        '<div class="prefill"><div><span>Name</span><b>'+esc(nm)+'</b></div><div><span>Email</span><b>'+esc(pending)+'</b></div><div><span>Phone</span><b>'+esc(ph)+'</b></div>'+(up?'<div><span>Appointment</span><b>'+esc(svcName(up.service))+' · '+fmtD(up.date)+', '+fmtT(up.time)+'</b></div>':'')+'</div>'+
        '<div class="field"><label for="actPw">Create password</label><input id="actPw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>'+
        '<div class="field"><label for="actPw2">Confirm password</label><input id="actPw2" type="password" autocomplete="new-password"></div>'+
        '<div class="pt-err" id="actErr"></div><button class="btn btn-gold" type="submit">Create Portal Password</button></form>';
     }else{
-      h+='<form id="lk" novalidate><p class="mut" style="text-align:center;margin-bottom:12px">First time activating from a booking? Enter the email you booked with.</p>'+
+      h+='<form id="lk" novalidate><p class="mut" style="text-align:center;margin-bottom:12px">Booked with us? Enter your email.</p>'+
        '<div class="field"><label for="lkEmail">Email</label><input id="lkEmail" type="email" inputmode="email" autocomplete="email" value="'+esc(pending)+'"></div>'+
        '<div class="pt-err" id="lkErr">'+(notice?esc(notice):'')+'</div><button class="btn btn-gold" type="submit">Continue</button></form>';
     }
@@ -164,34 +173,37 @@ function render(){
   var pct=X.profilePct(p),pk=X.packet(p),fd=X.formsDone(p),tot=pk.length,extra=X.get('profile').extraPct,M=X.memberships(),up=upcomingFor(email)[0];
   var first=(p.name||'').split(' ')[0],rs=X.reviewState(p);
   var h='<div class="pt-head"><div><div class="eyebrow">Client portal</div><h1>Hello'+(first?', '+esc(first):'')+'.</h1></div><button class="btn btn-ghost btn-sm" id="ptOut">Sign out</button></div>';
-  h+='<div class="pt-grid2"><div class="pt-card prog"><div class="bp-top"><b>Your profile is '+pct+'% complete</b><span>'+(pct>=100?'Complete':'Finish for extra savings')+'</span></div><div class="bp"><i style="width:'+pct+'%"></i></div>'+
-    '<p class="mut">'+(pct>=100?'Thank you — your profile is complete'+(p.extraUnlocked&&extra?', and your extra '+esc(extra)+'% profile discount is unlocked.':'.'):'Add a few details'+(extra?' to unlock an extra '+esc(extra)+'% off':'')+' and VIP member pricing.')+'</p></div>'+
-    '<div class="pt-card prog"><div class="bp-top"><b>Pre-visit forms</b><span>'+fd+'/'+tot+' Forms Completed'+(fd===tot?' · Ready for Visit':'')+'</span></div><div class="bp"><i style="width:'+Math.round(fd/tot*100)+'%"></i></div><p class="mut">'+(fd===tot?(rs==='reviewed'?'All forms are complete and reviewed by your care team.':'All forms are complete. You’re ready for your visit.'):'Complete these before your visit to save time at check-in.')+'</p></div></div>';
-  if(up){h+='<div class="pt-card next"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><small class="mut">Upcoming visit</small><b>'+esc(svcName(up.service))+'</b><span>'+fmtD(up.date)+' · '+fmtT(up.time)+' · '+provName(up.provider)+'</span></div><span class="st-pill">'+esc({requested:'Requested',confirmed:'Confirmed',completed:'Completed'}[up.status]||up.status)+'</span></div>'}
-  // forms packet first
-  h+='<div class="pt-card" id="forms"><div class="pk-head"><h2>Pre-visit medical forms</h2><span class="pk-count">'+fd+'/'+tot+' Forms Completed'+(fd===tot?' · Ready for Visit':'')+'</span></div>';
-  var groups=[['core','Core pre-visit packet'],['tx','Treatment consent & screening']];
+  var dd=up?shortD(up.date):null;
+  h+='<div class="pt-hero">'+
+    '<div class="ph-forms">'+ring(Math.round(fd/tot*100),fd+'/'+tot,fd===tot?'Ready':'Forms')+'<div><b>Pre-visit forms</b><span class="ph-st'+(fd===tot?' ok':'')+'">'+(fd===tot?(rs==='reviewed'?'Reviewed for visit':'Ready for visit'):(tot-fd)+' to complete')+'</span></div></div>'+
+    (up?'<div class="ph-visit">'+provPics(up,'md')+'<div class="pv-bd"><span class="prov-badge sm">'+esc(provBadge(up))+'</span><b>'+esc(svcName(up.service))+'</b><small>'+fmtD(up.date)+' · '+fmtT(up.time)+'</small></div><div class="date-badge"><small>'+dd[0]+'</small><b>'+dd[1]+'</b><small>'+dd[2]+'</small></div></div>':'<div class="ph-visit empty-v"><span class="st-ic">'+PI.cal+'</span><b>No upcoming visit</b><a class="btn btn-gold btn-sm" href="../book/">Book a visit</a></div>')+
+    '<div class="ph-prof">'+ring(pct,pct+'%','Profile')+'<div><b>Your profile</b><span class="ph-st'+(pct>=100?' ok':'')+'">'+(pct>=100?(p.extraUnlocked&&extra?'Extra '+esc(extra)+'% unlocked':'Complete'):'Finish for extra '+esc(extra||5)+'% off')+'</span>'+(p.vip?'<span class="vip-pill">'+PI.crown+'VIP</span>':'')+'</div></div>'+
+    '</div>';
+  // forms packet grid
+  h+='<div class="pt-card" id="forms"><div class="pk-head"><h2>Pre-visit forms</h2><span class="pk-count">'+fd+'/'+tot+' Forms Completed'+(fd===tot?' · Ready for Visit':'')+'</span></div>';
+  var groups=[['core','Core packet'],['tx','Treatment consent']];
   groups.forEach(function(g){var list=pk.filter(function(f){return f.group===g[0]});if(!list.length)return;
-    h+='<div class="pk-group">'+g[1]+'</div><div class="form-list">'+list.map(function(f){var s=p.forms&&p.forms[f.id];var done=s&&s.done;var i=pk.indexOf(f);
-      return '<div class="form-item'+(done?' done':'')+'"><div class="fi-n">'+(done?'✓':(i+1))+'</div><div class="bd"><b>'+esc(f.title)+'</b><small>'+(done?'Submitted · '+fmtDT(s.savedAt):'Ready to fill out')+'</small></div>'+
-      (done?'<button class="btn btn-sm btn-ghost" data-view="'+f.id+'">View Submitted Form</button><button class="btn btn-sm btn-ghost" data-form="'+f.id+'">Update</button>':'<button class="btn btn-sm btn-gold" data-form="'+f.id+'">Start</button>')+'</div>'+
-      (openForm===f.id?'<div class="form-body">'+formBody(f.id,s||{},p)+'</div>':'')+(viewForm===f.id&&done?'<div class="form-body">'+viewBody(f.id,s)+'</div>':'')}).join('')+'</div>'});
+    h+='<div class="pk-group">'+g[1]+'</div><div class="form-grid">'+list.map(function(f){var s=p.forms&&p.forms[f.id];var done=s&&s.done;var sh=FSHORT[f.id]||[f.title,'clip'];
+      return '<button type="button" class="ftile'+(done?' done':'')+'" '+(done?'data-view':'data-form')+'="'+f.id+'" aria-label="'+esc(f.title)+'"><span class="ft-ic">'+(PI[sh[1]]||PI.clip)+'</span><b>'+esc(sh[0])+'</b><span class="ft-st">'+(done?'✓ Done':'Start')+'</span></button>'}).join('')+'</div>'});
   var opt=X.optionalForms(p);
-  if(opt.length)h+='<div class="pk-opt"><span class="mut">Booking another treatment? Add its consent:</span> '+opt.map(function(f){return '<button class="btn btn-sm btn-ghost" data-add="'+f.id+'">+ '+esc(f.title.replace(' Informed Consent','').replace(' Consent',''))+'</button>'}).join('')+'</div>';
+  if(opt.length)h+='<div class="pk-opt"><span class="mut">Add a consent</span> '+opt.map(function(f){var sh=FSHORT[f.id]||[f.title];return '<button class="btn btn-sm btn-ghost" data-add="'+f.id+'">+ '+esc(sh[0])+'</button>'}).join('')+'</div>';
   h+='</div>';
   // profile
   h+='<form class="pt-card" id="pf"><h2>Your profile</h2><div class="row2"><div class="field"><label>Full name</label><input name="name" value="'+esc(p.name||'')+'" autocomplete="name"></div><div class="field"><label>Phone</label><input name="phone" value="'+esc(p.phone||'')+'" autocomplete="tel"></div></div>'+
     '<div class="row2"><div class="field"><label>Email</label><input value="'+esc(email)+'" disabled></div><div class="field"><label>Date of birth</label><input name="dob" type="date" value="'+esc(p.dob||'')+'"></div></div>'+
     '<div class="row2"><div class="field"><label>Emergency contact name</label><input name="emergencyName" value="'+esc(p.emergencyName||'')+'"></div><div class="field"><label>Emergency contact phone</label><input name="emergencyPhone" type="tel" value="'+esc(p.emergencyPhone||'')+'"></div></div>'+
     '<div class="field"><label>Skincare goals</label><textarea name="goals" placeholder="What would you like to achieve?">'+esc(p.goals||'')+'</textarea></div>'+
-    (M.length?'<div class="vip-opt"><label class="chk"><input type="checkbox" name="vip"'+(p.vip?' checked':'')+'> <span><b>I’m interested in VIP membership</b><small>Member pricing and perks</small></span></label>'+(M.length>1?'<select name="tier">'+M.map(function(m){return '<option value="'+esc(m.id)+'"'+(p.tier===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select>':'')+'</div>':'')+
+    (M.length?'<div class="vip-opt"><label class="chk"><input type="checkbox" name="vip"'+(p.vip?' checked':'')+'> <span><b>VIP membership</b><small>Member pricing and perks</small></span></label>'+(M.length>1?'<select name="tier">'+M.map(function(m){return '<option value="'+esc(m.id)+'"'+(p.tier===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select>':'')+'</div>':'')+
     '<button class="btn btn-gold" type="submit">Save profile</button> <span class="saved" id="pfOk">Saved</span></form>';
-  if(M.length){h+='<div class="pt-card"><h2>VIP membership &amp; member pricing</h2><div class="vip-grid">'+M.map(function(m){var joined=p.vip&&(!p.tier||p.tier===m.id||M.length===1);
+  if(M.length){h+='<div class="pt-card"><h2>VIP membership</h2><div class="vip-grid">'+M.map(function(m){var joined=p.vip&&(!p.tier||p.tier===m.id||M.length===1);
     return '<div class="vip-card'+(joined?' joined':'')+'"><div><b>'+esc(m.name)+'</b>'+(m.price!==''&&m.price!=null?'<small>'+esc(X.money(m.price))+' / month</small>':'<small>Ask us about membership</small>')+'</div>'+(m.discount!==''&&m.discount!=null?'<span class="vip-disc">'+esc(m.discount)+'% member savings on treatments</span>':'')+
-    '<ul>'+String(m.perks||'').split('\n').filter(Boolean).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
-    (joined?'<span class="vip-joined">'+(p.memberStatus==='active'?'VIP member':'Interest noted')+'</span>':'<button class="btn btn-ghost btn-sm" data-join="'+esc(m.id)+'">I’m interested</button>')+'</div>'}).join('')+'</div>'+
-    (p.extraUnlocked&&extra?'<p class="mut" style="margin-top:10px">Profile completion reward: extra '+esc(extra)+'% off.</p>':'')+'</div>'}
-  h+='<p class="pt-private mut">Your forms are saved for your visit and reviewed in advance by your care team.</p>';
+    '<div class="vs-pills vip-pills"><span>'+PI.crown+'Member Pricing</span>'+String(m.perks||'').split('\n').filter(Boolean).filter(function(x){return !/member pricing/i.test(x)}).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'+
+    (joined?'<span class="vip-joined">'+(p.memberStatus==='active'?'VIP member':'Interest noted')+'</span>':'<button class="btn btn-ghost btn-sm" data-join="'+esc(m.id)+'">I’m interested</button>')+'</div>'}).join('')+'</div></div>'}
+  // modal
+  var mid=openForm||viewForm;
+  if(mid){var mf=X.formById(mid),ms=p.forms&&p.forms[mid],isView=!!viewForm&&ms&&ms.done;
+    h+='<div class="fm-modal" id="fmModal" role="dialog" aria-modal="true"><div class="fm-card"><div class="fm-head"><span class="ft-ic">'+(PI[(FSHORT[mid]||['','clip'])[1]]||PI.clip)+'</span><h2>'+esc(mf?mf.title:'')+'</h2><button type="button" class="fm-x" data-fclose aria-label="Close">×</button></div>'+
+      (isView?viewBody(mid,ms)+'<div class="fb-acts"><button class="btn btn-ghost btn-sm" type="button" data-form="'+mid+'">Update</button></div>':formBody(mid,ms||{},p))+'</div></div>'}
   R.innerHTML=h;bind(p);
 }
 function bind(p){
@@ -206,6 +218,7 @@ function bind(p){
   R.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){openForm=null;viewForm=viewForm===b.dataset.view?null:b.dataset.view;render();var el=document.querySelector('.form-body');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}});
   R.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var cur=X.profile(email)||{},ex=(cur.extraForms||[]).slice();if(ex.indexOf(b.dataset.add)<0)ex.push(b.dataset.add);X.saveProfile(email,{extraForms:ex});openForm=b.dataset.add;render()}});
   R.querySelectorAll('[data-fclose]').forEach(function(b){b.onclick=function(){openForm=null;viewForm=null;render()}});
+  var fm=document.getElementById('fmModal');if(fm){fm.addEventListener('click',function(e){if(e.target===fm){openForm=null;viewForm=null;render()}});document.body.classList.add('fm-open')}else document.body.classList.remove('fm-open');
   R.querySelectorAll('[data-yn]').forEach(function(seg){seg.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===bt)});seg.parentNode.querySelector('input[type=hidden]').value=bt.dataset.v}})});
   R.querySelectorAll('[data-pick]').forEach(function(seg){seg.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===bt)});seg.parentNode.querySelector('input[type=hidden]').value=bt.dataset.v}})});
   var ff=R.querySelector('form[data-fid]');

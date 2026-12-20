@@ -63,10 +63,79 @@ function tier(id){var M=get('memberships');for(var i=0;i<M.length;i++)if(M[i].id
 function money(v){if(v===''||v==null||isNaN(+v))return '';var n=+v;return '$'+(Math.round(n*100)/100).toString()}
 MA.x={DEF:DEF,get:get,set:set,FORMS:FORMS,packet:packet,optionalForms:optionalForms,formsTotal:formsTotal,formsComplete:formsComplete,reviewState:reviewState,formById:formById,sha256:sha256,clientServices:clientServices,profiles:profiles,profile:profile,saveProfile:saveProfile,profilePct:profilePct,formsDone:formsDone,memberships:memberships,tier:tier,money:money,esc:esc,norm:norm};
 
+
+/* ---------- site-wide visit, source & partial-fill attribution ---------- */
+(function(){
+  if(/\/admin\//.test(location.pathname))return;
+  var A_KEY='ma_attr_first';
+  function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+  function pagePath(){var p=location.pathname.replace(/^.*?\/monarch-astoria-demo/,'');if(!p)p='/';p=p.replace(/index\.html$/,'');if(p.charAt(0)!=='/')p='/'+p;return p}
+  function classify(){var q=new URLSearchParams(location.search),u=(q.get('utm_source')||'').toLowerCase();
+    var camp=q.get('utm_campaign')||'';
+    function name(s){if(/insta|^ig$/.test(s))return 'Instagram';if(/face|^fb$|meta/.test(s))return 'Facebook';if(/google|gmb/.test(s))return 'Google';if(/tiktok/.test(s))return 'TikTok';return s.charAt(0).toUpperCase()+s.slice(1)}
+    if(u)return {source:name(u),campaign:camp,utm:u};
+    var r=document.referrer||'';if(!r)return {source:'Direct',campaign:''};
+    var h='';try{h=new URL(r).hostname.replace(/^www\./,'')}catch(e){}
+    if(!h||h===location.hostname)return null;
+    if(/instagram/.test(h))return {source:'Instagram',campaign:''};
+    if(/facebook|fb\./.test(h))return {source:'Facebook',campaign:''};
+    if(/google/.test(h))return {source:'Google',campaign:''};
+    if(/tiktok/.test(h))return {source:'TikTok',campaign:''};
+    return {source:'Referral ('+h+')',campaign:''}}
+  var path=pagePath(),attr=null;try{attr=JSON.parse(ss(A_KEY)||'null')}catch(e){}
+  var c=classify();
+  if(!attr||(c&&c.utm)){attr={source:(c&&c.source)||'Direct',campaign:(c&&c.campaign)||'',landing:path,t:Date.now()};ss(A_KEY,JSON.stringify(attr))}
+  var d=MA.load();d.visits=d.visits||[];
+  d.visits.push({t:Date.now(),path:path,title:document.title,source:attr.source,campaign:attr.campaign||'',landing:attr.landing});
+  if(d.visits.length>2000)d.visits=d.visits.slice(-2000);
+  MA.save(d);
+  // partial fills
+  var sid=ss('ma_attr_sid');if(!sid){sid='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ss('ma_attr_sid',sid)}
+  function upsert(o){var dd=MA.load();dd.capLeads=dd.capLeads||[];var i=-1;dd.capLeads.forEach(function(x,j){if(x.sid===sid&&x.page===o.page)i=j});
+    if(i>=0){var prev=dd.capLeads[i];if(prev.stage==='Booked'||prev.stage==='Submitted')o.stage=prev.stage;dd.capLeads[i]=Object.assign(prev,o,{updated:Date.now()})}
+    else dd.capLeads.unshift(Object.assign({id:'CL'+Date.now().toString(36),sid:sid,t:Date.now(),status:'new'},o));
+    MA.save(dd)}
+  function val(sel){var e=document.querySelector(sel);return e?e.value.trim():''}
+  var timer;
+  function capture(){clearTimeout(timer);timer=setTimeout(function(){
+    var o=null;
+    if(/\/book\/$|\/book\/index/.test(location.pathname)||/\/book\//.test(location.pathname)){
+      var em=val('#b-email'),ph=val('#b-phone'),nm=val('#b-name');
+      var svc=(document.querySelector('.svc-card.sel b')||{}).textContent||'';
+      if((em&&em.indexOf('@')>0)||(ph&&ph.replace(/\D/g,'').length>=7))o={page:'/book/',name:nm,email:em,phone:ph,interest:svc,stage:'Partial fill'};
+    } else if(/\/contact\//.test(location.pathname)){
+      var ct=val('#f-contact'),nm2=val('#f-name');
+      if(ct&&(ct.indexOf('@')>0||ct.replace(/\D/g,'').length>=7))o={page:'/contact/',name:nm2,email:ct.indexOf('@')>0?ct:'',phone:ct.indexOf('@')>0?'':ct,interest:val('#f-topic'),stage:'Partial fill'};
+    }
+    if(o){o.source=attr.source;o.landing=attr.landing;o.campaign=attr.campaign||'';upsert(o)}},900)}
+  document.addEventListener('input',function(e){if(e.target&&e.target.matches&&e.target.matches('#b-email,#b-phone,#b-name,#f-contact,#f-name,#promoEmail,#siEmail,#lkEmail'))capture()});
+  (function(){var t2;document.addEventListener('input',function(e){var el=e.target;if(!el||!el.matches||!el.matches('#promoEmail,#siEmail,#lkEmail'))return;clearTimeout(t2);t2=setTimeout(function(){
+    var em=(el.value||'').trim();if(!(em&&em.indexOf('@')>0))return;
+    var pg=el.id==='promoEmail'?(pagePath()==='/'?'/ (promo popup)':pagePath()+' (promo popup)'):'/portal/';
+    upsert({page:pg,name:'',email:em,phone:'',interest:el.id==='siEmail'?'Portal sign-in':el.id==='lkEmail'?'Portal activation':'Promo popup',stage:'Partial fill',source:attr.source,landing:attr.landing,campaign:attr.campaign||''})},900)})})();
+  // promo partial upgraded on claim
+  document.addEventListener('submit',function(e){if(!e.target||e.target.id!=='promoForm')return;setTimeout(function(){var dd=MA.load();var em=val('#promoEmail');if(em){var ch=false;(dd.capLeads||[]).forEach(function(x){if(x.sid===sid&&/promo popup/.test(x.page)&&x.stage==='Partial fill'){x.stage='Submitted';ch=true}});if(ch)MA.save(dd)}},500)},true);
+  // portal: activation / sign-in completes -> Submitted
+  document.addEventListener('submit',function(e){var f=e.target;if(!f||!/\/portal\//.test(location.pathname))return;var em=(f.querySelector('#lkEmail')||f.querySelector('#siEmail')||{}).value||'';em=em.trim();if(!em)return;
+    setTimeout(function(){if(!document.querySelector('#siPw')&&(f.querySelector('#lkEmail')||f.querySelector('#actPw')))return;var dd=MA.load();var ch=false;(dd.capLeads||[]).forEach(function(x){if(x.sid===sid&&x.page==='/portal/'&&x.stage==='Partial fill'){x.stage='Submitted';ch=true}});if(ch)MA.save(dd)},1200)},true);
+  // upgrades
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cf');if(!b)return;setTimeout(function(){
+    if(!document.querySelector('.done'))return;var dd=MA.load(),em=val('#b-email');var bk=(dd.bookings||[]).slice(-1)[0];
+    dd.capLeads=dd.capLeads||[];var hit=false;dd.capLeads.forEach(function(x){if(x.sid===sid&&x.page==='/book/'){x.stage='Booked';x.status='booked';hit=true}});
+    if(!hit&&bk)dd.capLeads.unshift({id:'CL'+Date.now().toString(36),sid:sid,t:Date.now(),page:'/book/',name:bk.name,email:bk.email,phone:bk.phone,interest:'',stage:'Booked',status:'booked',source:attr.source,landing:attr.landing});
+    MA.save(dd)},400)});
+  var lf=document.getElementById('leadForm');
+  if(lf)lf.addEventListener('submit',function(){setTimeout(function(){var ok=document.getElementById('leadOk');if(ok&&ok.classList.contains('show')){var dd=MA.load();dd.capLeads=dd.capLeads||[];var hit=false;dd.capLeads.forEach(function(x){if(x.sid===sid&&x.page==='/contact/'){x.stage='Submitted';hit=true}});MA.save(dd)}},300)});
+  // promo popup claim -> lead with attribution
+  document.addEventListener('submit',function(e){if(!e.target||e.target.id!=='promoForm')return;setTimeout(function(){var dd=MA.load(),cl=(dd.promoClaims||[])[0];if(!cl)return;dd.capLeads=dd.capLeads||[];
+    if(!dd.capLeads.some(function(x){return x.promoId===cl.id})){dd.capLeads.unshift({id:'CL'+Date.now().toString(36),sid:sid,promoId:cl.id,t:Date.now(),page:'/ (promo popup)',name:'',email:cl.email,phone:'',interest:cl.code,stage:'Submitted',status:'new',source:attr.source,landing:attr.landing});MA.save(dd)}},300)},true);
+  window.MA.attr={get:function(){return attr}};
+})();
+
 /* ---------- homepage promo bar + popup ---------- */
 var path=location.pathname;
-var isHome=/monarch-astoria-demo\/(index\.html)?$/.test(path)||/\/$/.test(path)&&!/\/(services|about|reviews|contact|book|portal|admin)\/$/.test(path);
-if(!isHome||/\/(services|about|reviews|contact|book|portal|admin)\//.test(path))return;
+var isHome=/monarch-astoria-demo\/(index\.html)?$/.test(path)||/\/$/.test(path)&&!/\/(services|about|reviews|contact|book|portal|admin|portfolio|journal)\/$/.test(path);
+if(!isHome||/\/(services|about|reviews|contact|book|portal|admin|portfolio|journal)\//.test(path))return;
 var SEEN='ma_seen_home';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var q=new URLSearchParams(location.search),force=q.get('visitor');
@@ -94,13 +163,13 @@ function openModal(){
     modal.addEventListener('click',function(e){if(e.target===modal||e.target.closest('[data-pclose]'))closeModal()});}
   var c=claimed(kind);
   var pct=promo.pct!==''&&promo.pct!=null?promo.pct+'%':'';
-  var h='<div class="promo-card"><button type="button" class="promo-x" data-pclose aria-label="Close">×</button><img src="assets/img/butterfly.png" alt="" class="promo-bf">';
+  var h='<div class="promo-card"><button type="button" class="promo-x" data-pclose aria-label="Close">×</button><img src="'+(location.pathname.replace(/[^/]*$/,''))+'assets/img/butterfly.png" alt="" class="promo-bf">';
   if(c){
     h+='<div class="eyebrow">'+(kind==='first'?'First visit':'Welcome back')+'</div><h2>Your '+esc(pct)+' discount</h2><p class="promo-sub">Use this code at your visit.</p><div class="promo-code" id="promoCode">'+esc(c)+'</div><button type="button" class="btn btn-ghost" data-pcopy>Copy code</button> <a class="btn btn-gold" href="book/">Book now</a>';
   }else{
     h+='<div class="eyebrow">'+(kind==='first'?'A gift for your first visit':'Welcome back')+'</div><h2>'+esc(promo.headline)+'</h2>'+
       (pct?'<div class="promo-pct">'+esc(pct)+' <small>off</small></div>':'')+
-      '<p class="promo-sub">'+esc(promo.note)+'</p>'+
+      ''+
       '<form id="promoForm" class="promo-form" novalidate><label class="sr" for="promoEmail">Email</label><input id="promoEmail" type="email" inputmode="email" autocomplete="email" placeholder="Your email"><button class="btn btn-gold" type="submit">Send my code</button></form><div class="promo-err" id="promoErr"></div>'+
       '<button type="button" class="promo-skip" data-pclose>No thanks</button>';
   }

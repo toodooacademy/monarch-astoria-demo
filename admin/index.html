@@ -4,7 +4,8 @@
 <link rel="icon" type="image/png" href="../assets/img/butterfly.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Libre+Baskerville&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css"></head><body>
+<link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="marketing.css">
+<link rel="stylesheet" href="../assets/tiers.css"></head><body>
 <div id="pin-gate" role="dialog" aria-modal="true" aria-labelledby="pg-title">
  <div class="pg-card">
   <img src="../assets/img/logo-wordmark.png" alt="Monarch Astoria Aesthetics" class="pg-logo">
@@ -43,7 +44,7 @@
 <div id="view"></div>
 <p class="acredit"><span class="tc-mark" aria-hidden="true"></span>Website by TOP Consulting</p></main></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
-<script src="../assets/site.js"></script><script src="../assets/data.js"></script><script src="../assets/client.js"></script><script src="admin.js"></script>
+<script src="../assets/site.js"></script><script src="../assets/data.js"></script><script src="../assets/client.js"></script><script>try{var u=JSON.parse(sessionStorage.getItem("ma_owner_ui")||"{}");if(["seo","social","portfolio","journal"].indexOf(u.tab)>=0){sessionStorage.setItem("ma_admin_custom",u.tab);u.tab="appts";sessionStorage.setItem("ma_owner_ui",JSON.stringify(u))}}catch(e){}</script><script src="../assets/tiers.js"></script><script src="admin.js"></script><script src="../assets/content.js"></script><script src="marketing.js"></script>
 <script>
 (function(){
   var HASH = 'a1fb4e703a9ef1fa4936801721ff285a97ac85330856674412e054892afe6972';
@@ -87,4 +88,5 @@
   draw();
 })();
 </script>
+<script src="tiers-admin.js"></script>
 </body></html>

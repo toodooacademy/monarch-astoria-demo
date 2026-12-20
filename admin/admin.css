@@ -282,3 +282,5 @@ html.pin-locked #pin-gate{min-height:100vh;min-height:100dvh;display:flex;align-
 .sig{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--brown)}
 .rv-note{margin-top:12px}
 .rvb{font-size:.68rem}
+
+@media(min-width:861px){.side{overflow-y:auto}}

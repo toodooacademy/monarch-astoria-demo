@@ -3,18 +3,7 @@
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
   function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
   window.MA={load:load,save:save,KEY:KEY};
-  // visit log (this browser only, feeds owner dashboard)
-  try{
-    var d=load();d.visits=d.visits||[];
-    var sid=sessionStorage.getItem('ma_sid');
-    if(!sid){sid=Math.random().toString(36).slice(2,10);sessionStorage.setItem('ma_sid',sid)}
-    var page=location.pathname.replace(/^.*monarch-astoria-demo/,'')||'/';
-    if(page.indexOf('/admin')!==0){
-      d.visits.push({t:Date.now(),s:sid,p:page,ref:document.referrer?'link':'direct',m:window.innerWidth<760?'mobile':'desktop'});
-      if(d.visits.length>500)d.visits=d.visits.slice(-500);
-      save(d);
-    }
-  }catch(e){}
+  // visit log handled once, with source attribution, in client.js
   // menu
   var mb=document.querySelector('.menu-btn'),dr=document.querySelector('.drawer');
   if(mb&&dr){mb.addEventListener('click',function(){var o=dr.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false')})}

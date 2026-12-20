@@ -6,6 +6,20 @@ var bar=document.getElementById('bkBar'),stepL=document.getElementById('bkStep')
 var st={step:1,service:null,provider:null,date:null,time:null,name:'',email:'',phone:'',note:'',cardName:'',confirmed:false};
 var draftId='B'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 var DEP=X.get('deposit');
+var BI={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4M9 17h6"/></svg>',crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8z"/></svg>',tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5L21 13.5 13.5 21z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>',gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8s-1-5-4-5a2.2 2.2 0 0 0 0 5M12 8s1-5 4-5a2.2 2.2 0 0 1 0 5"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'};
+
+var SVCIMG={botox:'botox',filler:'filler',peel:'peel',weight:'consult',skin:'skin'};
+function provPics(pref,assigned,cls){cls=cls||'';
+  if(pref==='any')return '<span class="pp-duo '+cls+'"><img src="../assets/img/rory.jpg" alt="Rory Skopek, NP"><img src="../assets/img/tam.jpg" alt="Tam Skopek, NP"></span>';
+  var id=assigned||pref;return '<span class="pp-one '+cls+'"><img src="../assets/img/'+(id==='rory'?'rory':'tam')+'.jpg" alt="'+esc(prov(id)?prov(id).name:'')+'"></span>'}
+function provLabel(pref,assigned){if(pref==='any')return 'Tam or Rory Skopek, NP';var id=assigned||pref;return 'Your provider · '+prov(id).name+', NP'}
+function ring(pct,label,sub){var r=34,c=2*Math.PI*r;return '<div class="ring" role="img" aria-label="'+esc(label+(sub?' '+sub:''))+'"><svg viewBox="0 0 80 80"><circle class="rg-bg" cx="40" cy="40" r="'+r+'"/><circle class="rg-fg" cx="40" cy="40" r="'+r+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-pct/100)).toFixed(1)+'"/></svg><div class="rg-t"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>'}
+function sparkles(){var out='',pos=[[6,30,10],[14,8,7],[30,-2,12],[62,-4,8],[84,6,11],[94,32,7],[2,70,6],[97,66,8],[22,92,7],[78,94,9],[48,-8,6],[90,86,6]];
+  for(var i=0;i<pos.length;i++)out+='<i class="spk" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--s:'+pos[i][2]+'px;--d:'+(i*0.09).toFixed(2)+'s"></i>';
+  var cols=['#d9b36a','#f1d79b','#bf8d2f','#e8c98a','#c9a45a'];
+  for(var j=0;j<18;j++){var a=(j/18)*Math.PI*2,dx=Math.round(Math.cos(a)*(90+(j%3)*30)),dy=Math.round(Math.sin(a)*(70+(j%4)*22))-20;
+    out+='<b class="cf" style="--dx:'+dx+'px;--dy:'+dy+'px;--r:'+(j*47)+'deg;--d:'+(0.25+j*0.03).toFixed(2)+'s;background:'+cols[j%5]+'"></b>'}
+  return '<div class="cel-fx" aria-hidden="true">'+out+'</div>'}
 function esc(s){return X.esc(s)}
 function svc(id){for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i]}
 function prov(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i]}
@@ -46,9 +60,10 @@ function render(){
     '<form id="df" class="form" novalidate><div class="field"><label for="b-name">Full name</label><input id="b-name" name="name" autocomplete="name" value="'+esc(st.name)+'"><div class="err">Please add your name</div></div>'+
     '<div class="row2"><div class="field"><label for="b-email">Email</label><input id="b-email" name="email" type="email" inputmode="email" autocomplete="email" value="'+esc(st.email)+'"><div class="err">Please add a valid email</div></div>'+
     '<div class="field"><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(st.phone)+'"><div class="err">Please add a 10-digit phone</div></div></div></form>'+
-    '<h2 class="bk-lbl">Choose a service</h2><div class="opts two" id="svcOpts">'+S.map(function(s){return '<button type="button" class="opt compact'+(st.service===s.id?' sel':'')+'" data-s="'+s.id+'"><div class="ic">'+IC[s.ic||'sparkle']+'</div><div><b>'+esc(s.name)+'</b><small>'+esc(s.note||s.sub||'')+'</small></div></button>'}).join('')+'</div><div class="err blk" id="svcErr">Please choose a service</div>'+
-    '<h2 class="bk-lbl">Choose your practitioner</h2><div class="opts" id="prOpts">'+P.map(function(p){return '<button type="button" class="opt'+(st.provider===p.id?' sel':'')+'" data-p="'+p.id+'"><img class="av" src="../assets/img/'+p.img+'.jpg" alt=""><div><b>'+esc(p.name)+', NP</b><small>'+esc(p.cred)+' · Family Nurse Practitioner</small></div>'+(st.service&&p.id===suggested(st.service)?'<span class="badge">Suggested</span>':'')+'</button>'}).join('')+
-    '<button type="button" class="opt'+(st.provider==='any'?' sel':'')+'" data-p="any"><div class="ic">'+IC.sparkle+'</div><div><b>First available</b><small>Tam or Rory, whoever is open</small></div></button></div><div class="err blk" id="prErr">Please choose a practitioner</div>'+
+    '<h2 class="bk-lbl">Choose a service</h2><div class="svc-grid" id="svcOpts">'+S.map(function(s){return '<button type="button" class="svc-card'+(st.service===s.id?' sel':'')+'" data-s="'+s.id+'"><span class="svc-ph"><img src="../assets/img/'+(SVCIMG[s.id]||'consult')+'.jpg" alt="" loading="lazy"></span><span class="svc-bd"><span class="svc-ic">'+(IC[s.ic||'sparkle']||'')+'</span><b>'+esc(s.name)+'</b></span><span class="svc-ck">'+BI.check+'</span></button>'}).join('')+'</div><div class="err blk" id="svcErr">Please choose a service</div>'+
+    '<h2 class="bk-lbl">Choose your practitioner</h2><div class="pr-grid" id="prOpts">'+P.map(function(p){return '<button type="button" class="pr-card'+(st.provider===p.id?' sel':'')+'" data-p="'+p.id+'"><span class="pr-ph"><img src="../assets/img/'+p.img+'.jpg" alt="'+esc(p.name)+', NP"></span><b>'+esc(p.name)+'</b><small>NP · '+esc(p.cred)+'</small>'+(st.service&&p.id===suggested(st.service)?'<span class="badge">Suggested</span>':'')+'<span class="svc-ck">'+BI.check+'</span></button>'}).join('')+
+    '<button type="button" class="pr-card'+(st.provider==='any'?' sel':'')+'" data-p="any"><span class="pr-ph duo"><img src="../assets/img/rory.jpg" alt="Rory Skopek, NP"><img src="../assets/img/tam.jpg" alt="Tam Skopek, NP"></span><b>First available</b><small>Tam or Rory</small><span class="svc-ck">'+BI.check+'</span></button></div>'+
+    '<div class="err blk" id="prErr">Please choose a practitioner</div>'+
     '<div class="field" style="margin-top:16px"><label for="b-note">Anything we should know? (optional)</label><textarea id="b-note" placeholder="Your goals or questions">'+esc(st.note)+'</textarea></div>'+
     '<button class="btn btn-gold next" id="toTime">Continue to date &amp; time</button>';
   }
@@ -57,49 +72,57 @@ function render(){
     if(!days.length){h+='<div class="empty">No openings in the next few weeks.</div>'}else{
     h+='<div class="dates" id="dates">'+days.map(function(d){var k=ymd(d);return '<button class="dchip'+(k===st.date?' sel':'')+'" data-d="'+k+'"><span>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</span><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('en-US',{month:'short'})+'</span></button>'}).join('')+'</div>';
     var sl=slotsFor(st.date),am=sl.filter(function(s){return +s.t.slice(0,2)<12}),pm=sl.filter(function(s){return +s.t.slice(0,2)>=12});
-    var b=function(a){return a.map(function(s){return '<button class="slot'+(st.time===s.t?' sel':'')+'" data-t="'+s.t+'"'+(s.ok?'':' disabled')+'>'+fmtT(s.t).replace(' AM','').replace(' PM','')+'</button>'}).join('')};
-    if(am.length)h+='<div class="slot-h">Morning</div><div class="slots">'+b(am)+'</div>';
+    var TC=window.MA&&MA.tiers,tcfg=TC?TC.cfg():null,vipOn=!!(tcfg&&tcfg.t3.priority),vipWho=false;
+    if(vipOn){var em=st.email;try{em=em||sessionStorage.getItem('ma_portal_session')||''}catch(e){}vipWho=TC.isVip(em)}
+    var isPri=function(s){return vipOn&&s.t<(tcfg.priorityBefore||'10:00')};
+    var b=function(a){return a.map(function(s){var pri=isPri(s),locked=pri&&!vipWho;return '<button class="slot'+(st.time===s.t?' sel':'')+(pri&&vipWho?' vip-pri':'')+(locked?' vip-lock':'')+'" data-t="'+s.t+'"'+(s.ok&&!locked?'':' disabled')+(locked?' title="Reserved for VIP members"':'')+'>'+fmtT(s.t).replace(' AM','').replace(' PM','')+(pri&&vipWho?'<em class="vip-tag">♛ VIP Priority</em>':'')+(locked?'<em class="vip-tag lock">♛ VIP</em>':'')+'</button>'}).join('')};
+    if(vipOn&&vipWho)h+='<div class="vip-note">♛ <b>VIP Priority booking</b><span>Early slots reserved for you</span></div>';if(am.length)h+='<div class="slot-h">Morning</div><div class="slots">'+b(am)+'</div>';
     if(pm.length)h+='<div class="slot-h">Afternoon</div><div class="slots">'+b(pm)+'</div>'}
     h+='<button class="btn btn-gold next" id="nx"'+(st.time?'':' disabled')+'>Continue</button>'}
   if(n===3){
-    h=head(DEP.on?'Reserve with a refundable deposit':'Review &amp; confirm','')+summary()+
-    (DEP.on?'<div class="dep"><div class="dep-amt"><span>Refundable deposit</span><b>'+esc(money(DEP.amount))+'</b></div><p>'+esc(DEP.policy)+'</p></div>'+
-      '<div class="pay"><h2 class="bk-lbl" style="margin-top:0">Deposit hold</h2><p class="pay-note">This places a hold for your appointment deposit. It is a reservation, not a treatment charge.</p>'+
-      '<div class="field"><label for="c-name">Cardholder name</label><input id="c-name" autocomplete="cc-name" value="'+esc(st.cardName||st.name)+'"></div>'+
-      '<div class="pay-sum"><div><span>Payment method</span><b>Card · deposit hold</b></div><div><span>Amount held</span><b>'+esc(money(DEP.amount))+'</b></div><div><span>Status</span><b>Refundable</b></div></div>'+
+    h=head(DEP.on?'Reserve your visit':'Review &amp; confirm','')+summary()+
+    (DEP.on?'<div class="dep dep-v"><div class="dep-ic">'+BI.wallet+'</div><div class="dep-amt"><span>'+esc(money(DEP.amount))+' Refundable Deposit</span></div>'+
+      '<div class="trust"><span>'+BI.check+'Applied to treatment</span><span>'+BI.check+'100% refundable</span><span>'+BI.lock+'No card stored</span></div></div>'+
+      '<div class="pay"><div class="field"><label for="c-name">Cardholder name</label><input id="c-name" autocomplete="cc-name" value="'+esc(st.cardName||st.name)+'"></div>'+
       '<div class="err blk" id="cardErr">Please add the cardholder name</div></div>':'')+
     '<button class="btn btn-gold next" id="cf">'+(DEP.on?'Reserve my appointment':'Confirm booking')+'</button>'}
   if(n===4){
     var s2=svc(st.service),prof=X.profile(st.email),pct=X.profilePct(prof),extra=X.get('profile').extraPct;
-    var M=X.memberships();
-    h='<div class="done"><div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 class="bk-h">You’re booked.</h1><p class="bk-sub">See you soon, '+esc(st.name.split(' ')[0])+'.</p>'+
-    '<div class="sum"><div><span>Service</span><b>'+esc(s2?s2.name:'')+'</b></div><div><span>Practitioner</span><b>'+esc(prov(st.assigned).name)+', NP</b></div><div><span>When</span><b>'+fmtD(st.date,true)+', '+fmtT(st.time)+'</b></div><div><span>Where</span><b>8055 La Mesa Blvd, Suite 101<br>La Mesa, CA 91942</b></div><div><span>Confirmation</span><b>'+esc(st.ref)+'</b></div>'+
-    (DEP.on?'<div><span>Refundable deposit</span><b>'+esc(money(DEP.amount))+' · hold</b></div>':'')+'</div>'+
-    (DEP.on?'<p class="demo-note">'+esc(DEP.policy)+'</p>':'')+
-    '<div class="bridge activate" id="activateBox">'+activateHtml(pct,extra)+'</div>'+
-    (M.length?'<div class="vip-mini"><h2>VIP membership</h2>'+M.map(vipCard).join('')+'</div>':'')+
-    '<div class="acts"><button class="btn btn-gold" id="ics">Add to calendar</button><a class="btn btn-ghost" href="../portal/?email='+encodeURIComponent(st.email)+'">Open client portal</a><a class="btn btn-ghost" href="../">Back home</a></div>'+
-    '<p class="demo-note">We’ll confirm your appointment by email or phone. Pricing is discussed at your consultation.</p></div>'}
+    var M=X.memberships(),first=esc(st.name.split(' ')[0]);
+    var img=st.provider==='any'?'':(st.assigned==='rory'?'rory':'tam');
+    h='<div class="done done-v">'+
+    '<ol class="jrail" aria-label="Next steps"><li class="ok"><span class="jr-ic">'+BI.check+'</span><b>Booked</b></li><li class="'+(prof&&prof.pwHash?'ok':'cur')+'"><span class="jr-ic">'+(prof&&prof.pwHash?BI.check:BI.lock)+'</span><b>Set Password</b></li><li><span class="jr-ic">'+BI.clip+'</span><b>Pre-Visit Forms</b></li></ol>'+
+    '<div class="cel">'+sparkles()+'<div class="cel-pics">'+provPics(st.provider,st.assigned,'lg')+'<span class="cel-check">'+BI.check+'</span></div>'+
+    '<div class="prov-badge">'+esc(provLabel(st.provider,st.assigned))+'</div>'+
+    '<h1 class="bk-h">You’re booked, '+first+'!</h1></div>'+
+    '<div class="appt"><div class="appt-ph"><img src="../assets/img/'+(SVCIMG[st.service]||'consult')+'.jpg" alt="'+esc(s2?s2.name:'')+' at Monarch Astoria">'+'<span class="appt-ref">'+esc(st.ref)+'</span></div>'+
+    '<div class="appt-stats"><div class="stat"><span class="st-ic">'+((IC[(s2||{}).ic||'sparkle'])||'')+'</span><small>Service</small><b>'+esc(s2?s2.name:'')+'</b><em>'+esc(prov(st.assigned).name)+', NP</em></div>'+
+    '<div class="stat"><span class="st-ic">'+BI.cal+'</span><small>Date &amp; Time</small><b>'+fmtD(st.date)+'</b><em>'+fmtT(st.time)+'</em></div>'+
+    '<div class="stat"><span class="st-ic">'+BI.pin+'</span><small>Location</small><b>La Mesa, CA</b><em>8055 La Mesa Blvd</em></div>'+
+    (DEP.on?'<div class="stat"><span class="st-ic">'+BI.wallet+'</span><small>Deposit</small><b>'+esc(money(DEP.amount))+' Refundable</b><em>Applied to visit or refunded</em></div>':'<div class="stat"><span class="st-ic">'+BI.shield+'</span><small>Practitioner</small><b>'+esc(prov(st.assigned).name)+', NP</b></div>')+
+    '</div></div>'+
+    '<div class="bridge activate act-v" id="activateBox">'+activateHtml(pct,extra)+'</div>'+
+    (M.length?'<div class="vip-strip"><span class="vs-t">'+BI.crown+'VIP Membership</span><div class="vs-pills"><span>'+BI.tag+'Member Pricing</span><span>'+BI.bolt+'Priority Booking</span><span>'+BI.gift+'VIP Perks</span></div></div>':'')+
+    '<div class="acts"><button class="btn btn-gold" id="ics">Add to Calendar</button><a class="btn btn-ghost" href="../portal/?email='+encodeURIComponent(st.email)+'">Open Portal</a><a class="btn btn-ghost" href="../">Home</a></div></div>'}
   V.innerHTML='<div class="pane">'+h+'</div>';bind();track();
   if(n===2){var sel=V.querySelector('.dchip.sel');if(sel&&sel.scrollIntoView)sel.parentNode.scrollLeft=sel.offsetLeft-sel.parentNode.offsetLeft-8}
 }
 var activated=false;
 function activateHtml(pct,extra){
-  var p=X.profile(st.email)||{}, when=fmtD(st.date,true);
-  var h='<div class="bp-top"><b>Your profile is '+pct+'% complete</b><span>'+(pct>=100?'All set':'Almost there')+'</span></div><div class="bp"><i style="width:'+pct+'%"></i></div>';
+  var p=X.profile(st.email)||{};
+  var perks='<div class="perk-row"><div class="perk"><span class="pk-ic pct">%</span><b>Extra '+esc(extra||5)+'% Off</b></div><div class="perk"><span class="pk-ic">'+BI.crown+'</span><b>VIP Pricing</b></div><div class="perk"><span class="pk-ic">'+BI.clip+'</span><b>Pre-Visit Forms</b></div></div>';
+  var top='<div class="act-top">'+ring(pct,pct+'%','Profile')+'<h2>Activate your portal</h2></div>';
   if(p.pwHash&&!activated){
-    return h+'<p><b>Next step before your '+esc(when)+':</b> sign in to your client portal to finish your profile'+(extra?' for an extra '+esc(extra)+'% off':'')+', see VIP pricing, and complete your pre-visit medical forms.</p><a class="btn btn-gold" id="finishProfile" href="../portal/?email='+encodeURIComponent(st.email)+'">Sign in to Client Portal →</a>'}
+    return top+perks+'<a class="btn btn-gold" id="finishProfile" href="../portal/?email='+encodeURIComponent(st.email)+'">Sign in to Portal</a>'}
   if(activated){
-    return h+'<div class="act-ok">✓ Your portal password is set.</div><p>Next, complete your pre-visit medical forms before your '+esc(when)+' appointment.</p><a class="btn btn-gold" id="finishProfile" href="../portal/">Open Client Portal &amp; Pre-Visit Forms →</a>'}
-  h+='<p class="next-step"><b>Next step before your '+esc(when)+':</b> set your portal password to unlock your extra discount, VIP pricing, and pre-visit medical forms.</p>'+
-   '<div class="prefill"><div><span>Name</span><b>'+esc(st.name)+'</b></div><div><span>Email</span><b>'+esc(st.email)+'</b></div><div><span>Phone</span><b>'+esc(st.phone)+'</b></div><div><span>Appointment</span><b>'+esc(svc(st.service)?svc(st.service).name:'')+' · '+esc(when)+', '+fmtT(st.time)+'</b></div></div>'+
-   '<form id="pwForm" class="pw-form" novalidate><div class="row2"><div class="field"><label for="pw1">Create password</label><input id="pw1" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>'+
+    return '<div class="act-top">'+ring(pct,'✓','Password set')+'<h2>Portal activated</h2></div>'+perks+'<a class="btn btn-gold" id="finishProfile" href="../portal/">Open Pre-Visit Forms →</a>'}
+  return top+perks+
+   '<form id="pwForm" class="pw-form" novalidate><div class="row2"><div class="field"><label for="pw1">Create password</label><input id="pw1" type="password" autocomplete="new-password" placeholder="6+ characters"></div>'+
    '<div class="field"><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password"></div></div><div class="err blk" id="pwErr"></div>'+
    '<button class="btn btn-gold" type="submit" id="mkPw">Create Portal Password</button></form>'+
-   '<a class="pw-later" href="../portal/?email='+encodeURIComponent(st.email)+'">I’ll set my password later in the client portal</a>';
-  return h}
+   '<a class="pw-later" href="../portal/?email='+encodeURIComponent(st.email)+'">Set later</a>'}
 function vipCard(m){return '<div class="vip-card"><div><b>'+esc(m.name)+'</b>'+(m.price!==''&&m.price!=null?'<small>'+esc(X.money(m.price))+' / month</small>':'<small>Ask us about membership</small>')+'</div>'+(m.discount!==''&&m.discount!=null?'<span class="vip-disc">'+esc(m.discount)+'% member savings</span>':'')+'<ul>'+String(m.perks||'').split('\n').filter(Boolean).map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>'}
-function summary(){return '<div class="sum bk-sum"><div><span>Name</span><b>'+esc(st.name)+' <a href="#" data-j="1">Edit</a></b></div><div><span>Contact</span><b>'+esc(st.email)+'<br>'+esc(st.phone)+'</b></div><div><span>Service</span><b>'+esc(svc(st.service)?svc(st.service).name:'')+' <a href="#" data-j="1">Edit</a></b></div><div><span>Practitioner</span><b>'+esc(st.provider==='any'?'First available':prov(st.provider).name+', NP')+'</b></div><div><span>When</span><b>'+fmtD(st.date,true)+', '+fmtT(st.time)+' <a href="#" data-j="2">Edit</a></b></div></div>'}
+function summary(){var pr=st.provider==='any'?'any':st.provider;return '<div class="rv-strip"><span class="rv-ph">'+provPics(pr,st.provider,'sm')+'</span><span class="rv-it"><span class="st-ic">'+(IC[(svc(st.service)||{}).ic||'sparkle']||'')+'</span><b>'+esc(svc(st.service)?svc(st.service).name:'')+'</b></span><span class="rv-it"><span class="st-ic">'+BI.cal+'</span><b>'+fmtD(st.date)+' · '+fmtT(st.time)+'</b></span><span class="rv-it who"><b>'+esc(st.provider==='any'?'First available':prov(st.provider).name+', NP')+'</b></span><a href="#" data-j="1" class="rv-edit">Edit</a></div>'}
 function grab(){var f=document.getElementById('df');if(!f)return;st.name=f.name.value.trim();st.email=f.email.value.trim();st.phone=f.phone.value.trim();var nt=document.getElementById('b-note');if(nt)st.note=nt.value.trim()}
 function bind(){
   var f=document.getElementById('df');

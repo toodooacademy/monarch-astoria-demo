@@ -336,7 +336,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function
 document.getElementById('mb').onclick=function(e){e.stopPropagation();document.getElementById('side').classList.toggle('open')};
 document.addEventListener('click',function(e){var s=document.getElementById('side');if(s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
-window.addEventListener('storage',function(){render()});
+window.addEventListener('storage',function(){render();var c=null;try{c=sessionStorage.getItem('ma_admin_custom')}catch(e){}if(c&&window.MA&&MA.adminShow)MA.adminShow(c)});
 window.addEventListener('ma-unlocked',function(){render()});
 render();
 })();
