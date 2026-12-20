@@ -51,7 +51,7 @@ R.appts=function(){var d=load(),t=today(),B=d.bookings;
   return h};
 function apRow(b){return '<div class="ap" data-ap="'+esc(b.id)+'"><div class="tm">'+fmtT(b.time)+'<small>'+fmtD(b.date)+'</small></div><div class="av">'+esc(initials(b.name))+'</div>'+
   '<div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+(b.pref==='any'?' (first available)':'')+'</small></div>'+
-  '<span class="st '+esc(b.status)+'">'+label(b.status)+'</span>'+
+  '<span class="st '+esc(b.status)+'">'+label(b.status)+'</span>'+(X.profile(b.email)?'<span class="st rvb '+revCls(X.profile(b.email))+'">'+revLabel(X.profile(b.email))+'</span>':'')+
   '<div class="acts-r">'+(b.status==='requested'?'<button class="btn sm gold" data-st="confirmed" data-id="'+esc(b.id)+'">Confirm</button>':'')+
   (b.status==='confirmed'?'<button class="btn sm" data-st="completed" data-id="'+esc(b.id)+'">Complete</button>':'')+
   '<button class="btn sm" data-open="'+esc(b.id)+'">Details</button></div></div>'}
@@ -65,7 +65,8 @@ function openAppt(id){var b=findB(id);if(!b)return;
    '<div class="md"><span class="st '+esc(b.status)+'">'+label(b.status)+'</span><span class="mut">'+esc(b.id)+' · '+(b.ctype==='returning'?'Returning':'New')+' client</span></div>'+
    '<dl class="dl"><dt>Treatment</dt><dd>'+esc(svcName(b.service))+'</dd><dt>Provider</dt><dd>'+provName(b.provider)+(b.pref==='any'?' <span class="mut">(chose first available)</span>':'')+'</dd>'+
    '<dt>When</dt><dd>'+fmtD(b.date,true)+', '+fmtT(b.time)+'</dd><dt>Email</dt><dd><a href="mailto:'+esc(b.email)+'">'+esc(b.email)+'</a></dd><dt>Phone</dt><dd><a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a></dd>'+
-   (b.note?'<dt>Notes</dt><dd>'+esc(b.note)+'</dd>':'')+'<dt>Requested</dt><dd>'+ago(b.t)+'</dd></dl>'+
+   (b.note?'<dt>Notes</dt><dd>'+esc(b.note)+'</dd>':'')+'<dt>Requested</dt><dd>'+ago(b.t)+'</dd>'+(X.profile(b.email)?'<dt>Pre-visit forms</dt><dd><span class="st '+revCls(X.profile(b.email))+'">'+revLabel(X.profile(b.email))+'</span></dd>':'')+'</dl>'+
+   (X.profile(b.email)?'<div class="macts" style="margin:-4px 0 10px"><button class="btn sm" data-review="'+esc(b.email)+'">Pre-Visit Chart &amp; Forms Review</button></div>':'')+
    '<div class="rsch" id="rsch" hidden><h3>Reschedule</h3><div class="fgrid"><label>Date<input type="date" id="rDate" value="'+esc(b.date)+'"></label><label>Time<input type="time" id="rTime" step="900" value="'+esc(b.time)+'"></label>'+
    '<label>Provider<select id="rProv"><option value="tam"'+(b.provider==='tam'?' selected':'')+'>Tam Skopek</option><option value="rory"'+(b.provider==='rory'?' selected':'')+'>Rory Skopek</option></select></label></div>'+
    '<p class="mut small" id="rWarn"></p><button class="btn gold sm" id="rSave">Save new time</button></div>'+
@@ -132,7 +133,7 @@ function sw(attr,on,txt){return '<label class="sw"><input type="checkbox" '+attr
 function fld(label,attr,val,type,ph){return '<label class="fl">'+label+'<input '+(type?'type="'+type+'" ':'')+attr+' value="'+esc(val==null?'':val)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>'}
 function profilesList(){var P=X.profiles();return Object.keys(P).map(function(k){return P[k]})}
 var _counts=counts;
-counts=function(){_counts();var cf=document.getElementById('cForms');if(cf){cf.textContent=profilesList().filter(function(p){return X.formsDone(p)<4}).length||''}};
+counts=function(){_counts();var cf=document.getElementById('cForms');if(cf){cf.textContent=profilesList().filter(function(p){return !X.formsComplete(p)}).length||''}};
 
 /* ---------- Promotions ---------- */
 function promoCard(k,p,title){
@@ -186,13 +187,63 @@ R.pay=function(){var Dp=X.get('deposit'),Po=X.get('payout'),B=load().bookings.fi
 
 /* ---------- Client forms ---------- */
 function profByBooking(b){return X.profile(b.email)}
+function revState(p){return X.reviewState(p)}
+function revLabel(p){var st=revState(p);if(st==='reviewed')return 'Reviewed for Visit';if(st==='ready')return 'Ready for Review';return 'Forms Pending '+(p?X.formsDone(p):0)+'/'+(p?X.formsTotal(p):6)}
+function revCls(p){var st=revState(p);return st==='reviewed'?'completed':st==='ready'?'confirmed':'open'}
 R.forms=function(){var PL=profilesList().sort(function(a,b){return (b.updated||0)-(a.updated||0)});
-  var h='<div class="panel"><h2>Client profiles &amp; pre-visit forms <span class="cnt2">'+PL.length+'</span></h2><div class="list">'+(PL.map(function(p){var fd=X.formsDone(p),pct=X.profilePct(p);
-    return '<div class="cf"><div class="av">'+esc(initials(p.name))+'</div><div class="bd"><b>'+esc(p.name||p.email)+'</b><small>'+esc(p.email)+(p.phone?' · '+esc(p.phone):'')+'</small>'+
-    '<div class="chips mini">'+X.FORMS.map(function(f){var d=p.forms&&p.forms[f.id]&&p.forms[f.id].done;return '<span class="fchip'+(d?' ok':'')+'">'+(d?'✓ ':'')+esc(f.title.replace(' & Contraindications','').replace('Neuromodulator & Dermal Filler ',''))+'</span>'}).join('')+'</div>'+
-    (p.dob||p.goals?'<small>'+(p.dob?'DOB '+esc(p.dob):'')+(p.goals?' · Goals: '+esc(p.goals):'')+'</small>':'')+'</div>'+
-    '<div class="acts-r"><span class="st '+(pct>=100?'completed':'requested')+'">Profile '+pct+'%</span><span class="st '+(fd===4?'completed':'open')+'">'+(fd===4?'Forms complete':'Forms pending '+fd+'/4')+'</span>'+(p.vip?'<span class="st confirmed">VIP</span>':'')+'</div></div>'}).join('')||'<div class="empty">No client profiles yet. Profiles are created when clients book online.</div>')+'</div></div>';
+  var h='<div class="panel"><h2>Client profiles &amp; pre-visit forms <span class="cnt2">'+PL.length+'</span></h2><div class="list">'+(PL.map(function(p){var pct=X.profilePct(p),pk=X.packet(p);
+    return '<div class="cf clickable" data-review="'+esc(p.email)+'"><div class="av">'+esc(initials(p.name))+'</div><div class="bd"><b>'+esc(p.name||p.email)+'</b><small>'+esc(p.email)+(p.phone?' · '+esc(p.phone):'')+(p.pwHash?' · Portal activated':' · Portal not activated')+'</small>'+
+    '<div class="chips mini">'+pk.map(function(f){var d=p.forms&&p.forms[f.id]&&p.forms[f.id].done;return '<span class="fchip'+(d?' ok':'')+'">'+(d?'✓ ':'')+esc(shortTitle(f.title))+'</span>'}).join('')+'</div>'+
+    (p.review&&p.review.note?'<small>Provider note: '+esc(p.review.note)+'</small>':'')+'</div>'+
+    '<div class="acts-r"><span class="st '+(pct>=100?'completed':'requested')+'">Profile '+pct+'%</span><span class="st '+revCls(p)+'">'+revLabel(p)+'</span>'+(p.vip?'<span class="st confirmed">VIP</span>':'')+'<button class="btn sm" data-review="'+esc(p.email)+'">Review forms</button></div></div>'}).join('')||'<div class="empty">No client profiles yet. Profiles are created when clients book online.</div>')+'</div></div>';
   return h};
+function shortTitle(t){return t.replace('Patient Registration & Demographics','Registration').replace('Comprehensive Medical History & Aesthetic Questionnaire','Medical History').replace('HIPAA Notice of Privacy Practices & Financial / Cancellation Policy','HIPAA & Policy').replace('Clinical Photography & Media Consent','Photo Consent').replace(' Informed Consent','').replace(' / Chemical Peel Consent','').replace(' Intake & Consent','').replace('Good Faith Exam (GFE) & Telehealth Screening','GFE Screening')}
+var RLBL={name:'Full name',dob:'Date of birth',email:'Email',phone:'Phone',address:'Street address',city:'City',zip:'ZIP',emergencyName:'Emergency contact name',emergencyPhone:'Emergency contact phone',preferredContact:'Preferred contact method',referral:'How did you hear about us',
+ allergies:'Allergies',meds:'Current medications & supplements',blood:'Blood thinners',pregnant:'Pregnant / breastfeeding',autoimmune:'Autoimmune condition',neuro:'Neuromuscular disorder',coldsores:'History of cold sores',conditions:'Other medical conditions',conditionsNote:'Condition details',prior:'Prior aesthetic treatments',reactions:'Prior reactions',reactionsNote:'Reaction details',surgeries:'Recent surgeries',goals:'Goals',
+ ackPrivacy:'Acknowledged privacy notice',ackPolicy:'Agreed to financial & cancellation policy',chartPhotos:'Clinical chart photos',marketing:'Marketing / social media photos (optional)',areas:'Areas',skincare:'Current skincare',sun:'Recent sun exposure',height:'Height',thyroid:'Thyroid history',pancreatitis:'Pancreatitis history',lifestyle:'Lifestyle & nutrition',
+ concerns:'Would like to address',changes:'Health changes since booking',changesNote:'Change details',telehealth:'Telehealth screening option',questions:'Questions for provider',questionsNote:'Questions'};
+var ALERTS={allergies:1,blood:1,pregnant:1,autoimmune:1,neuro:1,coldsores:1,reactions:1,thyroid:1,pancreatitis:1};
+function fmtDT(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}
+function alertBadges(p){var out=[],F=p.forms||{},h=F.history||{};
+  function add(t,warn){out.push('<span class="alert'+(warn?' warn':'')+'">'+esc(t)+'</span>')}
+  if(h.allergies&&!/^\s*(none|no|n\/a|nkda)\s*$/i.test(h.allergies))add('Allergies: '+h.allergies,true);
+  [['blood','Blood thinners'],['pregnant','Pregnant / breastfeeding'],['autoimmune','Autoimmune condition'],['neuro','Neuromuscular disorder'],['coldsores','History of cold sores'],['reactions','Prior treatment reaction']].forEach(function(a){if(h[a[0]]==='yes')add(a[1],true)});
+  var w=F.weight||{};if(w.thyroid==='yes')add('Thyroid history (MTC/MEN2)',true);if(w.pancreatitis==='yes')add('History of pancreatitis',true);if(w.pregnant==='yes'&&h.pregnant!=='yes')add('Pregnant / breastfeeding',true);
+  if(h.conditions==='yes'&&h.conditionsNote)add('Conditions: '+h.conditionsNote,false);
+  if(h.meds&&!/^\s*(none|no|n\/a)\s*$/i.test(h.meds))add('Medications: '+h.meds,false);
+  return out.length?'<div class="alerts"><b>Medical alerts</b><div>'+out.join('')+'</div></div>':'<div class="alerts none"><b>Medical alerts</b><div><span class="alert ok">None flagged'+(F.history?'':' · medical history not submitted yet')+'</span></div></div>'}
+function reviewForm(f,s){
+  if(!s||!s.done)return '<details class="rf missing"><summary><span class="fi-n2">○</span>'+esc(f.title)+'<em>Not submitted</em></summary></details>';
+  var rows=Object.keys(s).filter(function(k){return ['done','savedAt','signedAt','signature','date','agree','history','updated'].indexOf(k)<0});
+  return '<details class="rf" open><summary><span class="fi-n2 ok">✓</span>'+esc(f.title)+'<em>Submitted '+fmtDT(s.savedAt)+'</em></summary><div class="rf-b"><dl class="vdl">'+rows.map(function(k){var v=s[k];if(Array.isArray(v))v=v.join(', ');if(v===true||v==='yes')v='Yes';if(v===false||v==='no')v='No';if(v===''||v==null)return '';
+    var warn=ALERTS[k]&&(v==='Yes'||(k==='allergies'&&!/^\s*(none|no|n\/a|nkda)\s*$/i.test(v)));
+    return '<dt>'+esc(RLBL[k]||k)+'</dt><dd'+(warn?' class="flag"':'')+'>'+esc(v)+'</dd>'}).join('')+'</dl>'+
+    (s.signature?'<div class="sig-line"><span>Electronically signed by</span> <b class="sig">'+esc(s.signature)+'</b> <span>· '+esc(s.date||'')+'</span></div>':'')+'</div></details>'}
+function openReview(email){var p=X.profile(email);if(!p)return;
+  var t=today(),bk=(load().bookings||[]).filter(function(b){return X.norm(b.email)===X.norm(email)&&b.status!=='cancelled'}).sort(sortA);
+  var up=bk.filter(function(b){return b.date>=t})[0]||bk[bk.length-1], pk=X.packet(p), fd=X.formsDone(p), rv=p.review||{};
+  var missing=pk.filter(function(f){return !(p.forms&&p.forms[f.id]&&p.forms[f.id].done)});
+  mcard.classList.add('wide');
+  mcard.innerHTML='<div class="mh"><h2>Pre-Visit Chart &amp; Forms Review</h2><button class="mx" data-close aria-label="Close">×</button></div>'+
+   '<div class="rv-top"><div class="av">'+esc(initials(p.name))+'</div><div class="bd"><b>'+esc(p.name||p.email)+'</b><small>'+esc(p.email)+(p.phone?' · '+esc(p.phone):'')+'</small>'+
+   (up?'<small>'+esc(svcName(up.service))+' · '+fmtD(up.date,true)+', '+fmtT(up.time)+' · '+provName(up.provider)+'</small>':'<small>No upcoming appointment</small>')+'</div><span class="st '+revCls(p)+'" id="rvBadge">'+revLabel(p)+'</span></div>'+
+   '<div class="rv-prog"><span>'+fd+'/'+pk.length+' Forms Completed'+(fd===pk.length?' · Ready for Visit':'')+'</span><div class="bp2"><i style="width:'+Math.round(fd/pk.length*100)+'%"></i></div></div>'+
+   alertBadges(p)+
+   '<div class="rf-list">'+pk.map(function(f){return reviewForm(f,p.forms&&p.forms[f.id])}).join('')+'</div>'+
+   '<div class="rv-note"><label class="fl">Pre-Visit Provider Note<textarea id="rvNote" rows="3" placeholder="Notes for the visit">'+esc(rv.note||'')+'</textarea></label>'+
+   (rv.reviewed&&rv.at?'<p class="mut small">Reviewed in advance · '+fmtDT(rv.at)+'</p>':rv.changedAfterReview?'<p class="mut small">A form was updated after the last review. Please review again.</p>':'')+'</div>'+
+   '<div class="macts"><button class="btn" id="rvSaveNote">Save note</button>'+(fd===pk.length?'<button class="btn gold" id="rvMark">'+(rv.reviewed?'Reviewed ✓':'Mark Reviewed in Advance')+'</button>':'')+
+   (missing.length&&up?'<button class="btn" id="rvRemind">Send Form Reminder</button>':'')+'</div>'+
+   (missing.length?'<p class="mut small" style="margin-top:8px">Missing: '+missing.map(function(f){return esc(shortTitle(f.title))}).join(', ')+'</p>':'');
+  modal.hidden=false;
+  mcard.querySelector('[data-close]').onclick=closeModal;
+  function saveNote(){var cur=X.profile(email)||{},r=Object.assign({},cur.review||{});r.note=document.getElementById('rvNote').value.trim();X.saveProfile(email,{review:r})}
+  document.getElementById('rvSaveNote').onclick=function(){saveNote();toast('Note saved')};
+  var mk=document.getElementById('rvMark');if(mk)mk.onclick=function(){saveNote();var cur=X.profile(email)||{},r=Object.assign({},cur.review||{});r.reviewed=true;r.at=Date.now();r.changedAfterReview=false;X.saveProfile(email,{review:r});toast('Marked reviewed in advance');openReview(email);render()};
+  var rm=document.getElementById('rvRemind');if(rm)rm.onclick=function(){saveNote();logReminder(up.id,'');toast('Form reminder logged')};
+}
+var _closeModal=closeModal;
+closeModal=function(){_closeModal();mcard.classList.remove('wide')};
 
 /* ---------- Form reminders ---------- */
 var TL={'48':'48 hours before visit','24':'24 hours before visit','morning':'Morning of visit'};
@@ -204,7 +255,7 @@ R.remind=function(){var Rm=X.get('reminders'),t=today(),d=load();
   var up=d.bookings.filter(function(b){return b.date>=t&&b.status!=='cancelled'}).sort(sortA);
   h+='<div class="panel"><h2>Upcoming visits &amp; form status</h2><div class="list">'+(up.map(function(b){var p=profByBooking(b),fd=X.formsDone(p);var log=(d.reminderLog||[]).filter(function(r){return r.booking===b.id});
     return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):'sent')+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
-    '<span class="st '+(fd===4?'completed':'open')+'">'+(fd===4?'Forms Complete':'Forms Pending '+fd+'/4')+'</span>'+
+    '<span class="st '+revCls(profByBooking(b))+'">'+revLabel(profByBooking(b))+'</span>'+
     (fd<4?'<div class="acts-r"><button class="btn sm gold" data-rsend="'+esc(b.id)+'">Send Form Reminder</button><button class="btn sm" data-rsched="'+esc(b.id)+'">Schedule</button></div>':'')+'</div>'}).join('')||'<div class="empty">No upcoming visits.</div>')+'</div></div>';
   var L=(d.reminderLog||[]);
   h+='<div class="panel"><h2>Reminder log</h2><div class="list">'+(L.map(function(r){return '<div class="it"><div class="av">◔</div><div class="bd"><b>'+esc(r.name)+'</b><small>'+(r.scheduledFor?'Scheduled for '+esc(r.scheduledFor):'Sent')+' · '+esc(r.channel)+' · '+new Date(r.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</small><small>'+esc(r.message)+'</small></div></div>'}).join('')||'<div class="empty">No reminders yet.</div>')+'</div></div>';
@@ -242,6 +293,7 @@ bind=function(){_bind();
   var pos=document.getElementById('poSave');if(pos)pos.onclick=function(){var Po=X.get('payout');Po.on=document.getElementById('poOn').checked;Po.processor=document.getElementById('poProc').value;Po.legalName=document.getElementById('poName').value.trim();
     var l4=document.getElementById('poLast').value.replace(/\D/g,'');Po.last4=l4.slice(-4);Po.status=document.getElementById('poStatus').value;X.set('payout',Po);toast('Payout setup saved');render()};
   V.querySelectorAll('[data-depst]').forEach(function(s){s.onchange=function(){var d=load();d.bookings.forEach(function(b){if(b.id===s.dataset.depst&&b.deposit)b.deposit.status=s.value});save(d);toast('Deposit updated')}});
+  document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(e){e.stopPropagation();openReview(b.dataset.review)}});
   // reminders
   var rs=document.getElementById('rmSave');if(rs)rs.onclick=function(){var Rm=X.get('reminders');Rm.timing=[];V.querySelectorAll('[data-rt]').forEach(function(c){if(c.checked)Rm.timing.push(c.dataset.rt)});Rm.channel=document.getElementById('rmChannel').value;Rm.template=document.getElementById('rmTpl').value.trim();X.set('reminders',Rm);toast('Reminder settings saved');render()};
   V.querySelectorAll('[data-rt]').forEach(function(c){c.onchange=function(){c.closest('.chk-chip').classList.toggle('on',c.checked)}});

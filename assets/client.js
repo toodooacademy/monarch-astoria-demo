@@ -25,20 +25,43 @@ function get(key){
 }
 function set(key,val){var d=MA.load();d.settings=d.settings||{};d.settings[key]=val;MA.save(d)}
 var FORMS=[
-  {id:'history',title:'Medical History & Contraindications'},
-  {id:'allergies',title:'Allergies & Current Medications'},
-  {id:'consent',title:'Neuromodulator & Dermal Filler Informed Consent'},
-  {id:'photo',title:'Photo & Treatment Consent'}
+  {id:'registration',title:'Patient Registration & Demographics',group:'core'},
+  {id:'history',title:'Comprehensive Medical History & Aesthetic Questionnaire',group:'core'},
+  {id:'hipaa',title:'HIPAA Notice of Privacy Practices & Financial / Cancellation Policy',group:'core',sign:true},
+  {id:'photo',title:'Clinical Photography & Media Consent',group:'core',sign:true},
+  {id:'neuro',title:'Neurotoxin / Botox® / Dysport® Informed Consent',group:'tx',svc:'botox',sign:true},
+  {id:'filler',title:'Dermal Filler Informed Consent',group:'tx',svc:'filler',sign:true},
+  {id:'peel',title:'VI Peel / Chemical Peel Consent',group:'tx',svc:'peel',sign:true},
+  {id:'weight',title:'Medical Weight Management / GLP-1 Intake & Consent',group:'tx',svc:'weight',sign:true},
+  {id:'gfe',title:'Good Faith Exam (GFE) & Telehealth Screening',group:'tx',sign:true}
 ];
+var SVC_FORM={botox:'neuro',filler:'filler',peel:'peel',weight:'weight'};
+function formById(id){for(var i=0;i<FORMS.length;i++)if(FORMS[i].id===id)return FORMS[i]}
+function clientServices(email){var k=norm(email),out=[];(MA.load().bookings||[]).forEach(function(b){if(norm(b.email)===k&&b.status!=='cancelled'&&out.indexOf(b.service)<0)out.push(b.service)});
+  var p=(MA.load().profiles||{})[k];if(p&&p.treatment&&out.indexOf(p.treatment)<0)out.push(p.treatment);return out}
+// packet: core 4 + treatment consents matched to booked services + GFE. p.extraForms = optional forms the client chose to add.
+function packet(p){var email=p&&p.email;var out=FORMS.filter(function(f){return f.group==='core'});
+  var svcs=email?clientServices(email):[];var tx=[];
+  svcs.forEach(function(s){var fid=SVC_FORM[s];if(fid&&tx.indexOf(fid)<0)tx.push(fid)});
+  ((p&&p.extraForms)||[]).forEach(function(fid){if(tx.indexOf(fid)<0&&formById(fid))tx.push(fid)});
+  // keep previously submitted treatment consents visible
+  if(p&&p.forms)Object.keys(p.forms).forEach(function(fid){var f=formById(fid);if(f&&f.group==='tx'&&fid!=='gfe'&&p.forms[fid].done&&tx.indexOf(fid)<0)tx.push(fid)});
+  ['neuro','filler','peel','weight'].forEach(function(fid){if(tx.indexOf(fid)>=0)out.push(formById(fid))});
+  out.push(formById('gfe'));return out}
+function optionalForms(p){var pk=packet(p).map(function(f){return f.id});return FORMS.filter(function(f){return f.group==='tx'&&f.id!=='gfe'&&pk.indexOf(f.id)<0})}
+function formsDone(p){if(!p)return 0;return packet(p).filter(function(f){return p.forms&&p.forms[f.id]&&p.forms[f.id].done}).length}
+function formsTotal(p){return packet(p).length}
+function formsComplete(p){return !!p&&formsDone(p)>=formsTotal(p)}
+function reviewState(p){if(!formsComplete(p))return 'pending';return p&&p.review&&p.review.reviewed?'reviewed':'ready'}
+function sha256(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('ma-portal:'+s)).then(function(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')})}
 function profiles(){return MA.load().profiles||{}}
 function profile(email){return profiles()[norm(email)]||null}
 function saveProfile(email,o){var d=MA.load();d.profiles=d.profiles||{};var k=norm(email);d.profiles[k]=Object.assign(d.profiles[k]||{email:k,created:Date.now()},o,{updated:Date.now()});MA.save(d);return d.profiles[k]}
 function profilePct(p){if(!p)return 0;var n=50;if(p.dob)n+=17;if(p.emergencyName&&p.emergencyPhone)n+=17;if(p.goals)n+=16;return p.complete?100:Math.min(n,100)}
-function formsDone(p){if(!p||!p.forms)return 0;return FORMS.filter(function(f){return p.forms[f.id]&&p.forms[f.id].done}).length}
 function memberships(){return get('memberships').filter(function(m){return m.on!==false})}
 function tier(id){var M=get('memberships');for(var i=0;i<M.length;i++)if(M[i].id===id)return M[i]}
 function money(v){if(v===''||v==null||isNaN(+v))return '';var n=+v;return '$'+(Math.round(n*100)/100).toString()}
-MA.x={DEF:DEF,get:get,set:set,FORMS:FORMS,profiles:profiles,profile:profile,saveProfile:saveProfile,profilePct:profilePct,formsDone:formsDone,memberships:memberships,tier:tier,money:money,esc:esc,norm:norm};
+MA.x={DEF:DEF,get:get,set:set,FORMS:FORMS,packet:packet,optionalForms:optionalForms,formsTotal:formsTotal,formsComplete:formsComplete,reviewState:reviewState,formById:formById,sha256:sha256,clientServices:clientServices,profiles:profiles,profile:profile,saveProfile:saveProfile,profilePct:profilePct,formsDone:formsDone,memberships:memberships,tier:tier,money:money,esc:esc,norm:norm};
 
 /* ---------- homepage promo bar + popup ---------- */
 var path=location.pathname;

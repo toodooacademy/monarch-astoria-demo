@@ -87,3 +87,13 @@
 .vip-card small{color:var(--mut)}
 .vip-disc{display:inline-block;margin-top:6px;background:#fbf1df;color:#8a6418;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:700}
 .vip-card ul{margin:8px 0 0 18px;color:var(--mut);font-size:.9rem}
+.next-step{color:var(--ink)!important;font-size:1rem!important}
+.prefill{background:var(--cream);border-radius:16px;overflow:hidden;margin:4px 0 14px}
+.prefill div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+.prefill div:last-child{border-bottom:0}
+.prefill span{color:var(--mut)}
+.prefill b{text-align:right}
+.pw-form .btn{width:100%;margin-top:12px}
+.pw-form .err.blk{margin-top:8px}
+.pw-later{display:inline-block;margin-top:12px;font-size:.85rem;color:var(--mut);text-decoration:underline}
+.act-ok{color:#2f6b45;font-weight:700;margin-bottom:6px}

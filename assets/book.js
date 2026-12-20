@@ -76,15 +76,28 @@ function render(){
     '<div class="sum"><div><span>Service</span><b>'+esc(s2?s2.name:'')+'</b></div><div><span>Practitioner</span><b>'+esc(prov(st.assigned).name)+', NP</b></div><div><span>When</span><b>'+fmtD(st.date,true)+', '+fmtT(st.time)+'</b></div><div><span>Where</span><b>8055 La Mesa Blvd, Suite 101<br>La Mesa, CA 91942</b></div><div><span>Confirmation</span><b>'+esc(st.ref)+'</b></div>'+
     (DEP.on?'<div><span>Refundable deposit</span><b>'+esc(money(DEP.amount))+' · hold</b></div>':'')+'</div>'+
     (DEP.on?'<p class="demo-note">'+esc(DEP.policy)+'</p>':'')+
-    '<div class="bridge"><div class="bp-top"><b>Your profile is '+pct+'% complete</b><span>'+(pct>=100?'All set':'Almost there')+'</span></div><div class="bp"><i style="width:'+pct+'%"></i></div>'+
-    '<p>Finish your profile'+(extra?' for an extra '+esc(extra)+'% off':'')+' and unlock VIP membership pricing.</p>'+
-    '<a class="btn btn-gold" id="finishProfile" href="../portal/?email='+encodeURIComponent(st.email)+'">Finish Profile for Extra Discount &amp; VIP Pricing →</a></div>'+
+    '<div class="bridge activate" id="activateBox">'+activateHtml(pct,extra)+'</div>'+
     (M.length?'<div class="vip-mini"><h2>VIP membership</h2>'+M.map(vipCard).join('')+'</div>':'')+
     '<div class="acts"><button class="btn btn-gold" id="ics">Add to calendar</button><a class="btn btn-ghost" href="../portal/?email='+encodeURIComponent(st.email)+'">Open client portal</a><a class="btn btn-ghost" href="../">Back home</a></div>'+
     '<p class="demo-note">We’ll confirm your appointment by email or phone. Pricing is discussed at your consultation.</p></div>'}
   V.innerHTML='<div class="pane">'+h+'</div>';bind();track();
   if(n===2){var sel=V.querySelector('.dchip.sel');if(sel&&sel.scrollIntoView)sel.parentNode.scrollLeft=sel.offsetLeft-sel.parentNode.offsetLeft-8}
 }
+var activated=false;
+function activateHtml(pct,extra){
+  var p=X.profile(st.email)||{}, when=fmtD(st.date,true);
+  var h='<div class="bp-top"><b>Your profile is '+pct+'% complete</b><span>'+(pct>=100?'All set':'Almost there')+'</span></div><div class="bp"><i style="width:'+pct+'%"></i></div>';
+  if(p.pwHash&&!activated){
+    return h+'<p><b>Next step before your '+esc(when)+':</b> sign in to your client portal to finish your profile'+(extra?' for an extra '+esc(extra)+'% off':'')+', see VIP pricing, and complete your pre-visit medical forms.</p><a class="btn btn-gold" id="finishProfile" href="../portal/?email='+encodeURIComponent(st.email)+'">Sign in to Client Portal →</a>'}
+  if(activated){
+    return h+'<div class="act-ok">✓ Your portal password is set.</div><p>Next, complete your pre-visit medical forms before your '+esc(when)+' appointment.</p><a class="btn btn-gold" id="finishProfile" href="../portal/">Open Client Portal &amp; Pre-Visit Forms →</a>'}
+  h+='<p class="next-step"><b>Next step before your '+esc(when)+':</b> set your portal password to unlock your extra discount, VIP pricing, and pre-visit medical forms.</p>'+
+   '<div class="prefill"><div><span>Name</span><b>'+esc(st.name)+'</b></div><div><span>Email</span><b>'+esc(st.email)+'</b></div><div><span>Phone</span><b>'+esc(st.phone)+'</b></div><div><span>Appointment</span><b>'+esc(svc(st.service)?svc(st.service).name:'')+' · '+esc(when)+', '+fmtT(st.time)+'</b></div></div>'+
+   '<form id="pwForm" class="pw-form" novalidate><div class="row2"><div class="field"><label for="pw1">Create password</label><input id="pw1" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>'+
+   '<div class="field"><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password"></div></div><div class="err blk" id="pwErr"></div>'+
+   '<button class="btn btn-gold" type="submit" id="mkPw">Create Portal Password</button></form>'+
+   '<a class="pw-later" href="../portal/?email='+encodeURIComponent(st.email)+'">I’ll set my password later in the client portal</a>';
+  return h}
 function vipCard(m){return '<div class="vip-card"><div><b>'+esc(m.name)+'</b>'+(m.price!==''&&m.price!=null?'<small>'+esc(X.money(m.price))+' / month</small>':'<small>Ask us about membership</small>')+'</div>'+(m.discount!==''&&m.discount!=null?'<span class="vip-disc">'+esc(m.discount)+'% member savings</span>':'')+'<ul>'+String(m.perks||'').split('\n').filter(Boolean).map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>'}
 function summary(){return '<div class="sum bk-sum"><div><span>Name</span><b>'+esc(st.name)+' <a href="#" data-j="1">Edit</a></b></div><div><span>Contact</span><b>'+esc(st.email)+'<br>'+esc(st.phone)+'</b></div><div><span>Service</span><b>'+esc(svc(st.service)?svc(st.service).name:'')+' <a href="#" data-j="1">Edit</a></b></div><div><span>Practitioner</span><b>'+esc(st.provider==='any'?'First available':prov(st.provider).name+', NP')+'</b></div><div><span>When</span><b>'+fmtD(st.date,true)+', '+fmtT(st.time)+' <a href="#" data-j="2">Edit</a></b></div></div>'}
 function grab(){var f=document.getElementById('df');if(!f)return;st.name=f.name.value.trim();st.email=f.email.value.trim();st.phone=f.phone.value.trim();var nt=document.getElementById('b-note');if(nt)st.note=nt.value.trim()}
@@ -107,6 +120,12 @@ function bind(){
   V.querySelectorAll('[data-j]').forEach(function(a){a.onclick=function(e){e.preventDefault();go(+a.dataset.j)}});
   var cf=document.getElementById('cf');if(cf)cf.onclick=confirmBooking;
   var ic=document.getElementById('ics');if(ic)ic.onclick=ics;
+  var pwf=document.getElementById('pwForm');
+  if(pwf)pwf.onsubmit=function(e){e.preventDefault();var a=document.getElementById('pw1').value,b=document.getElementById('pw2').value,err=document.getElementById('pwErr');
+    function bad(m){err.textContent=m;err.classList.add('show')}
+    if(a.length<6)return bad('Please use at least 6 characters.');
+    if(a!==b)return bad('The passwords don’t match.');
+    X.sha256(a).then(function(hx){X.saveProfile(st.email,{pwHash:hx,activatedAt:Date.now()});activated=true;try{sessionStorage.setItem('ma_portal_session',X.norm(st.email))}catch(e){}render()})};
 }
 function confirmBooking(){
   if(DEP.on){var cn=document.getElementById('c-name');st.cardName=cn.value.trim();document.getElementById('cardErr').classList.toggle('show',!st.cardName);if(!st.cardName)return}

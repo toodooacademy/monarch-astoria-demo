@@ -251,3 +251,34 @@ html.pin-locked #pin-gate{min-height:100vh;min-height:100dvh;display:flex;align-
 .chk-chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .chk-chip input{accent-color:#bf8d2f}
 #tabs button{font-size:.92rem}
+
+.clickable{cursor:pointer}
+.mcard.wide{width:min(760px,100%)}
+.rv-top{display:flex;gap:12px;align-items:center;margin:10px 0 12px;flex-wrap:wrap}
+.rv-top .bd{flex:1;min-width:160px}
+.rv-top .bd b{display:block;font-size:1.1rem}
+.rv-top .bd small{display:block;color:var(--mut)}
+.rv-prog{display:flex;align-items:center;gap:12px;font-size:.85rem;font-weight:700;color:var(--brown);margin-bottom:12px}
+.bp2{flex:1;height:8px;border-radius:99px;background:var(--beige);overflow:hidden}
+.bp2 i{display:block;height:100%;background:linear-gradient(90deg,#d9b36a,#bf8d2f)}
+.alerts{background:#fdf8ef;border:1px solid #ecdfc8;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.alerts>b{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#8a6418;margin-bottom:8px}
+.alerts>div{display:flex;gap:6px;flex-wrap:wrap}
+.alert{background:#fff;border:1px solid #ecd9b4;color:#7a4b12;border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:700}
+.alert.ok{color:#2f7a4c;border-color:#d5ebdd;background:#f3faf5}
+.rf{border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:#fff;overflow:hidden}
+.rf summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:.93rem}
+.rf summary::-webkit-details-marker{display:none}
+.rf summary em{margin-left:auto;font-style:normal;font-weight:400;color:var(--mut);font-size:.78rem;text-align:right}
+.rf.missing summary{color:var(--mut)}
+.fi-n2{width:26px;height:26px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-size:.8rem;flex:none}
+.fi-n2.ok{background:#e9f5ee;color:#2f7a4c}
+.rf-b{padding:0 14px 14px}
+.vdl{display:grid;grid-template-columns:minmax(130px,38%) 1fr;gap:6px 14px;font-size:.9rem;margin:0}
+.vdl dt{color:var(--mut)}
+.vdl dd{margin:0;overflow-wrap:anywhere}
+.vdl dd.flag{color:#9a4a12;font-weight:700}
+.sig-line{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.88rem}
+.sig{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--brown)}
+.rv-note{margin-top:12px}
+.rvb{font-size:.68rem}

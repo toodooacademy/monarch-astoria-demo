@@ -56,3 +56,30 @@
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(87,76,63,.08)}
 .pt-private{font-size:.8rem;text-align:center;margin-top:6px}
 .form-body .chk{margin-top:6px;font-size:.92rem}
+.pt-lcard form{display:grid;gap:12px}
+.pt-tabs{display:flex;width:100%}
+.pt-tabs button{flex:1;font-size:.88rem;padding:9px 8px}
+.prefill{background:var(--cream);border-radius:16px;overflow:hidden}
+.prefill div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+.prefill div:last-child{border-bottom:0}
+.prefill span{color:var(--mut)}
+.prefill b{text-align:right}
+.pk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pk-count{color:var(--gold);font-weight:700;font-size:.85rem}
+.pk-group{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:14px 0 8px}
+.form-item{flex-wrap:wrap}
+.form-item .btn{white-space:nowrap}
+.pk-opt{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.88rem}
+.ck-grid{display:grid;gap:6px}
+@media(min-width:600px){.ck-grid{grid-template-columns:1fr 1fr}}
+.consent p{margin-bottom:8px}
+.consent p:last-child{margin-bottom:0}
+.signbox{margin-top:12px;background:#fff;border:1px dashed #e2cfa9;border-radius:16px;padding:14px;display:grid;gap:10px}
+.form-body .chk{margin:6px 0}
+.form-body .field label{display:block;font-size:.82rem;font-weight:700;color:var(--brown);margin-bottom:6px}
+.view-form .vdl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:6px 14px;font-size:.92rem;margin:0}
+.view-form dt{color:var(--mut)}
+.view-form dd{margin:0;overflow-wrap:anywhere}
+.sig-line{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem}
+.sig{font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--brown)}
+.small{font-size:.8rem}
