@@ -13,6 +13,7 @@ function provBadge(b){if(!b)return '';if(b.pref==='any')return 'Tam or Rory Skop
 function shortD(s){if(!s)return ['',''];var a=s.split('-'),d=new Date(+a[0],+a[1]-1,+a[2]);return [d.toLocaleDateString('en-US',{month:'short'}).toUpperCase(),String(d.getDate()),d.toLocaleDateString('en-US',{weekday:'short'})]}
 function esc(s){return X.esc(s)}
 function svcName(id){var S=MA.settings.services();for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i].name;return id||''}
+function svcLabel(b){if(!b)return '';if(Array.isArray(b.services)&&b.services.length)return b.services.map(svcName).join(' + ');return b.serviceLabel||svcName(b.service)}
 function provName(id){return id==='tam'?'Tam Skopek, NP':id==='rory'?'Rory Skopek, NP':'First available'}
 function fmtT(t){return t?MA.settings.t12(t):''}
 function fmtD(s){if(!s)return '';var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
@@ -20,6 +21,7 @@ function fmtDT(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'
 function today(){return MA.settings.ymd(new Date())}
 function validEmail(v){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)}
 var q=new URLSearchParams(location.search);
+var formsOpen=false;
 var email='', mode='signin', pending=X.norm(q.get('email')||''), openForm=null, viewForm=null, notice='';
 try{email=X.norm(sessionStorage.getItem(SESS)||'')}catch(e){}
 if(!email&&pending){var pp=X.profile(pending);mode=(pp&&pp.pwHash)?'signin':'activate'}
@@ -46,7 +48,7 @@ function auth(){
     if(pending&&known(pending)&&!(p&&p.pwHash)){
       var nm=(p&&p.name)||(bk&&bk.name)||'', ph=(p&&p.phone)||(bk&&bk.phone)||'', up=upcomingFor(pending)[0]||bk;
       h+='<form id="act" novalidate>'+
-       '<div class="prefill"><div><span>Name</span><b>'+esc(nm)+'</b></div><div><span>Email</span><b>'+esc(pending)+'</b></div><div><span>Phone</span><b>'+esc(ph)+'</b></div>'+(up?'<div><span>Appointment</span><b>'+esc(svcName(up.service))+' · '+fmtD(up.date)+', '+fmtT(up.time)+'</b></div>':'')+'</div>'+
+       '<div class="prefill"><div><span>Name</span><b>'+esc(nm)+'</b></div><div><span>Email</span><b>'+esc(pending)+'</b></div><div><span>Phone</span><b>'+esc(ph)+'</b></div>'+(up?'<div><span>Appointment</span><b>'+esc(svcLabel(up))+' · '+fmtD(up.date)+', '+fmtT(up.time)+'</b></div>':'')+'</div>'+
        '<div class="field"><label for="actPw">Create password</label><input id="actPw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>'+
        '<div class="field"><label for="actPw2">Confirm password</label><input id="actPw2" type="password" autocomplete="new-password"></div>'+
        '<div class="pt-err" id="actErr"></div><button class="btn btn-gold" type="submit">Create Portal Password</button></form>';
@@ -150,7 +152,7 @@ function formBody(id,s,p){
      ta('concerns',s.concerns,'What would you like to address?')+yn('changes',s.changes,'Any changes to your health, medications or allergies since booking?')+ta('changesNote',s.changesNote,'If yes, please describe')+
      yn('telehealth',s.telehealth,'Would you like the option of a telehealth screening before your visit?')+yn('questions',s.questions,'Do you have questions for your provider?')+ta('questionsNote',s.questionsNote,'Your questions')+sign(s);
   }
-  h+='<div class="pt-err" data-ferr></div><div class="fb-acts"><button class="btn btn-gold" type="submit">Submit form</button><button class="btn btn-ghost" type="button" data-fclose>Close</button></div></form>';
+  h+='<div class="pt-err" data-ferr></div><div class="fb-acts"><button class="btn btn-gold" type="submit">Submit form</button><button class="btn btn-ghost" type="button" data-print="'+id+'">Print</button><button class="btn btn-ghost" type="button" data-pdf="'+id+'">Save as PDF</button><button class="btn btn-ghost" type="button" data-fclose>Close</button></div></form>';
   return h}
 var LABELS={name:'Full name',dob:'Date of birth',email:'Email',phone:'Phone',address:'Street address',city:'City',zip:'ZIP',emergencyName:'Emergency contact name',emergencyPhone:'Emergency contact phone',preferredContact:'Preferred contact method',referral:'How did you hear about us',
  allergies:'Allergies',meds:'Current medications & supplements',blood:'Blood thinners',pregnant:'Pregnant / breastfeeding',autoimmune:'Autoimmune condition',neuro:'Neuromuscular disorder',coldsores:'History of cold sores',conditions:'Other medical conditions',conditionsNote:'Condition details',prior:'Prior aesthetic treatments',reactions:'Prior reactions',reactionsNote:'Reaction details',surgeries:'Recent surgeries',goals:'Goals',
@@ -161,8 +163,82 @@ function viewBody(id,s){
   var h='<div class="view-form"><dl class="vdl">'+rows.map(function(k){var v=s[k];if(Array.isArray(v))v=v.join(', ');if(v===true||v==='yes')v='Yes';if(v===false||v==='no')v='No';if(v===''||v==null)return '';
     return '<dt>'+esc(LABELS[k]||k)+'</dt><dd>'+esc(v)+'</dd>'}).join('')+'</dl>'+
     (s.signature?'<div class="sig-line"><span>Electronically signed by</span> <b class="sig">'+esc(s.signature)+'</b> <span>· '+esc(s.date||'')+'</span></div>':'')+
-    '<p class="mut small">Submitted '+fmtDT(s.savedAt||Date.now())+'</p><div class="fb-acts"><button class="btn btn-ghost btn-sm" type="button" data-fclose>Close</button></div></div>';
+    '<p class="mut small">Submitted '+fmtDT(s.savedAt||Date.now())+'</p><div class="fb-acts"><button class="btn btn-ghost btn-sm" type="button" data-print="'+id+'">Print</button><button class="btn btn-ghost btn-sm" type="button" data-pdf="'+id+'">Save as PDF</button><button class="btn btn-ghost btn-sm" type="button" data-fclose>Close</button></div></div>';
   return h}
+
+
+/* ---------- Print & Save as PDF for pre-visit forms ---------- */
+function ynTxt(v){if(v===true||v==='yes')return 'Yes';if(v===false||v==='no')return 'No';return v}
+function collectForm(id){
+  var ff=R.querySelector('form[data-fid="'+id+'"]');
+  if(ff){var o={};ff.querySelectorAll('[name]').forEach(function(i){if(i.type==='checkbox'){if(i.name==='areas'){o.areas=o.areas||[];if(i.checked)o.areas.push(i.value)}else o[i.name]=i.checked}else o[i.name]=i.value.trim()});
+    o._draft=true;return o}
+  var p=X.profile(email)||{};return (p.forms&&p.forms[id])||{}}
+function formRows(s){var out=[];Object.keys(s).forEach(function(k){if(['done','savedAt','signedAt','signature','date','agree','updated','history','_draft'].indexOf(k)>=0)return;var v=s[k];if(Array.isArray(v))v=v.join(', ');v=ynTxt(v);if(v===''||v==null)return;out.push([LABELS[k]||k,String(v)])});return out}
+function visitInfo(){var p=X.profile(email)||{},up=upcomingFor(email)[0];
+  return {name:p.name||'',email:email,phone:p.phone||'',dob:p.dob||'',service:up?svcLabel(up):'',provider:up?(provNameP(up.provider)||''):'',when:up?(fmtD(up.date,true)+', '+fmtT(up.time)):''}}
+function provNameP(id){var P=(window.MA_DATA||{}).providers||[];for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i].name+', NP';return id==='any'?'Tam or Rory Skopek, NP':''}
+function slug(t){return String(t||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function printForm(id){var f=X.formById(id)||{title:id},s=collectForm(id),v=visitInfo();
+  var old=document.getElementById('printSheet');if(old)old.remove();
+  var d=document.createElement('div');d.id='printSheet';
+  var info=[['Client',v.name],['Email',v.email],['Phone',v.phone],['Date of birth',v.dob],['Appointment',v.when],['Services',v.service],['Provider',v.provider]].filter(function(x){return x[1]});
+  d.innerHTML='<div class="ps-head"><img src="../assets/img/logo-wordmark.png" alt="Monarch Astoria Aesthetics"><div><b>Monarch Astoria Aesthetics &amp; Wellness</b><br>8055 La Mesa Blvd, Suite 101, La Mesa, CA 91942<br>info@monarchastoria.com</div></div>'+
+   '<h1>'+esc(f.title)+'</h1>'+(s._draft?'<p class="ps-draft">Draft · not yet submitted</p>':'')+
+   '<table class="ps-info">'+info.map(function(x){return '<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>'}).join('')+'</table>'+
+   '<table class="ps-rows">'+formRows(s).map(function(x){return '<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>'}).join('')+'</table>'+
+   (s.signature?'<div class="ps-sig"><span>Electronically signed by</span> <b>'+esc(s.signature)+'</b>'+(s.date?' · '+esc(s.date):'')+'</div>':'')+
+   (s.savedAt?'<p class="ps-sub">Submitted '+esc(fmtDT(s.savedAt))+'</p>':'')+
+   '<p class="ps-foot">Monarch Astoria Aesthetics &amp; Wellness · Confidential client record</p>';
+  document.body.appendChild(d);document.body.classList.add('printing');
+  var clean=function(){document.body.classList.remove('printing');window.removeEventListener('afterprint',clean)};
+  window.addEventListener('afterprint',clean);
+  setTimeout(function(){window.print();setTimeout(clean,1000)},60)}
+// Minimal self-contained PDF writer (Helvetica, WinAnsi) — no external library.
+function pdfSafe(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2022/g,'*').replace(/\u00AE/g,'(R)').replace(/\u2122/g,'(TM)').replace(/[^\x20-\x7E\xA0-\xFF]/g,'')}
+function pdfEsc(t){return pdfSafe(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function wrapText(t,max){var words=pdfSafe(t).split(/\s+/),lines=[],cur='';words.forEach(function(w){while(w.length>max){if(cur){lines.push(cur);cur=''}lines.push(w.slice(0,max));w=w.slice(max)}if(!cur)cur=w;else if((cur+' '+w).length<=max)cur+=' '+w;else{lines.push(cur);cur=w}});if(cur)lines.push(cur);return lines.length?lines:['']}
+function buildPdf(id){var f=X.formById(id)||{title:id},s=collectForm(id),v=visitInfo();
+  var pages=[],ops=[],y=0;
+  function newPage(){ops=[];pages.push(ops);y=792-54}
+  function text(t,x,yy,size,font,color){ops.push('BT /'+font+' '+size+' Tf '+color+' rg '+x.toFixed(1)+' '+yy.toFixed(1)+' Td ('+pdfEsc(t)+') Tj ET')}
+  function need(h){if(y-h<60)newPage()}
+  newPage();
+  ops.push('0.75 0.55 0.18 RG 1.2 w 54 748 m 558 748 l S');
+  text('MONARCH ASTORIA',54,760,15,'F3','0.34 0.28 0.22');
+  text('Aesthetics & Wellness  |  8055 La Mesa Blvd, Suite 101, La Mesa, CA 91942  |  info@monarchastoria.com',190,762,8.5,'F1','0.45 0.40 0.35');
+  y=724;
+  wrapText(f.title,60).forEach(function(l){text(l,54,y,17,'F3','0.21 0.19 0.16');y-=22});
+  if(s._draft){text('Draft - not yet submitted',54,y,9,'F2','0.6 0.45 0.15');y-=14}
+  y-=6;
+  var info=[['Client',v.name],['Email',v.email],['Phone',v.phone],['Date of birth',v.dob],['Appointment',v.when],['Services',v.service],['Provider',v.provider]].filter(function(x){return x[1]});
+  var top=y+12;var lines=[];info.forEach(function(r){wrapText(r[1],70).forEach(function(l,i){lines.push([i?'' :r[0],l])})});
+  var boxH=lines.length*14+14;ops.push('0.98 0.96 0.92 rg 54 '+(y-boxH+12).toFixed(1)+' 504 '+boxH.toFixed(1)+' re f');
+  y-=2;lines.forEach(function(r){if(r[0])text(r[0],66,y,9.5,'F2','0.45 0.40 0.35');text(r[1],160,y,9.5,'F1','0.21 0.19 0.16');y-=14});
+  y-=22;
+  formRows(s).forEach(function(r){var lab=wrapText(r[0],30),val=wrapText(r[1],58),n=Math.max(lab.length,val.length);need(n*13+8);
+    for(var i=0;i<n;i++){if(lab[i])text(lab[i],54,y,9.5,'F2','0.40 0.35 0.30');if(val[i])text(val[i],215,y,9.5,'F1','0.21 0.19 0.16');y-=13}
+    ops.push('0.90 0.86 0.80 RG 0.5 w 54 '+(y+8).toFixed(1)+' m 558 '+(y+8).toFixed(1)+' l S');y-=6});
+  if(!formRows(s).length){text('No answers entered yet.',54,y,10,'F2','0.5 0.45 0.4');y-=16}
+  if(s.signature){need(40);y-=8;text('Electronically signed by',54,y,10,'F1','0.40 0.35 0.30');text(s.signature,180,y-2,16,'F4','0.55 0.40 0.12');if(s.date)text('Date: '+s.date,400,y,10,'F1','0.40 0.35 0.30');y-=26}
+  if(s.savedAt){need(16);text('Submitted '+fmtDT(s.savedAt),54,y,8.5,'F1','0.5 0.45 0.4')}
+  pages.forEach(function(pg,i){pg.push('BT /F1 8 Tf 0.5 0.45 0.4 rg 54 34 Td (Monarch Astoria Aesthetics & Wellness  -  Confidential client record  -  Page '+(i+1)+' of '+pages.length+') Tj ET')});
+  var objs=[];
+  objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+  var kids=pages.map(function(_,i){return (3+i*2)+' 0 R'}).join(' ');
+  var fontBase=3+pages.length*2;
+  objs.push('<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+  pages.forEach(function(pg,i){var cnum=4+i*2;objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 '+fontBase+' 0 R /F2 '+(fontBase+1)+' 0 R /F3 '+(fontBase+2)+' 0 R /F4 '+(fontBase+3)+' 0 R >> >> /Contents '+cnum+' 0 R >>');
+    var c=pg.join('\n');objs.push('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream')});
+  ['Helvetica','Helvetica-Bold','Times-Roman','Times-Italic'].forEach(function(fn){objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /'+fn+' /Encoding /WinAnsiEncoding >>')});
+  var out='%PDF-1.4\n',offs=[];
+  objs.forEach(function(o,i){offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  var xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(function(o){return ('0000000000'+o).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
+  return out}
+function savePdf(id){var f=X.formById(id)||{title:id},v=visitInfo();
+  var txt=buildPdf(id),bytes=new Uint8Array(txt.length);for(var i=0;i<txt.length;i++)bytes[i]=txt.charCodeAt(i)&255;
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  a.download='Monarch-Astoria-'+slug((FSHORT[id]||[f.title])[0])+'-'+(slug(v.name)||'Client')+'.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
 
 /* ---------- portal ---------- */
 function render(){
@@ -174,11 +250,18 @@ function render(){
   var first=(p.name||'').split(' ')[0],rs=X.reviewState(p);
   var h='<div class="pt-head"><div><div class="eyebrow">Client portal</div><h1>Hello'+(first?', '+esc(first):'')+'.</h1></div><button class="btn btn-ghost btn-sm" id="ptOut">Sign out</button></div>';
   var dd=up?shortD(up.date):null;
-  h+='<div class="pt-hero">'+
-    '<div class="ph-forms">'+ring(Math.round(fd/tot*100),fd+'/'+tot,fd===tot?'Ready':'Forms')+'<div><b>Pre-visit forms</b><span class="ph-st'+(fd===tot?' ok':'')+'">'+(fd===tot?(rs==='reviewed'?'Reviewed for visit':'Ready for visit'):(tot-fd)+' to complete')+'</span></div></div>'+
-    (up?'<div class="ph-visit">'+provPics(up,'md')+'<div class="pv-bd"><span class="prov-badge sm">'+esc(provBadge(up))+'</span><b>'+esc(svcName(up.service))+'</b><small>'+fmtD(up.date)+' · '+fmtT(up.time)+'</small></div><div class="date-badge"><small>'+dd[0]+'</small><b>'+dd[1]+'</b><small>'+dd[2]+'</small></div></div>':'<div class="ph-visit empty-v"><span class="st-ic">'+PI.cal+'</span><b>No upcoming visit</b><a class="btn btn-gold btn-sm" href="../book/">Book a visit</a></div>')+
-    '<div class="ph-prof">'+ring(pct,pct+'%','Profile')+'<div><b>Your profile</b><span class="ph-st'+(pct>=100?' ok':'')+'">'+(pct>=100?(p.extraUnlocked&&extra?'Extra '+esc(extra)+'% unlocked':'Complete'):'Finish for extra '+esc(extra||5)+'% off')+'</span>'+(p.vip?'<span class="vip-pill">'+PI.crown+'VIP</span>':'')+'</div></div>'+
-    '</div>';
+  var formsCard='<button type="button" class="ph-forms pf-toggle" id="pfToggle" aria-expanded="'+formsOpen+'" aria-controls="pfList">'+ring(Math.round(fd/tot*100),fd+'/'+tot,fd===tot?'Ready':'Forms')+'<div><b>Pre-visit forms</b><span class="ph-st'+(fd===tot?' ok':'')+'">'+(fd===tot?(rs==='reviewed'?'Reviewed for visit':'Ready for visit'):(tot-fd)+' to complete')+'</span></div><span class="pf-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>'+
+  (formsOpen?'<div class="pf-list" id="pfList">'+pk.map(function(f){var fs=p.forms&&p.forms[f.id],done=fs&&fs.done;
+    return '<div class="pf-row'+(done?' done':'')+'"><span class="pf-st" aria-hidden="true">'+(done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'+
+      '<span class="pf-nm"><b>'+esc(f.title)+'</b>'+(done?'<small>Completed '+esc(fmtDT(fs.savedAt||Date.now()))+'</small>':'<small>'+(f.group==='tx'&&f.id!=='gfe'?'Treatment consent':'Core form')+'</small>')+'</span>'+
+      (done?'<span class="pf-acts"><button type="button" class="pf-pill ok" data-view="'+f.id+'">Completed</button><button type="button" class="pf-ic" data-pdf="'+f.id+'" aria-label="Save '+esc(f.title)+' as PDF" title="Save as PDF">PDF</button></span>'
+        :'<button type="button" class="pf-pill" data-form="'+f.id+'">Start</button>')+'</div>'}).join('')+
+    (X.optionalForms(p).length?'<div class="pf-opt"><span>Add a consent</span>'+X.optionalForms(p).map(function(f){return '<button type="button" class="pf-pill ghost" data-add="'+f.id+'">+ '+esc((FSHORT[f.id]||[f.title])[0])+'</button>'}).join('')+'</div>':'')+'</div>':'');
+  var visitCard=up?'<div class="ph-visit">'+provPics(up,'md')+'<div class="pv-bd"><span class="prov-badge sm">'+esc(provBadge(up))+'</span><b>'+esc(svcLabel(up))+'</b><small>'+fmtD(up.date)+' · '+fmtT(up.time)+'</small></div><div class="date-badge"><small>'+dd[0]+'</small><b>'+dd[1]+'</b><small>'+dd[2]+'</small></div></div>':'';
+  var stLbl=up?(up.status==='confirmed'?'Confirmed':'Upcoming'):'';
+  h+=(up?'<section class="cur-box" aria-labelledby="curTtl"><div class="cur-head"><span class="cur-eyebrow" id="curTtl">Current appointment</span><span class="cur-pill">'+stLbl+'</span></div><div class="cur-grid">'+visitCard+formsCard+'</div></section>'
+    :'<section class="cur-box cur-empty" aria-labelledby="curTtl"><div class="cur-head"><span class="cur-eyebrow" id="curTtl">Current appointment</span></div><div class="cur-none"><span class="cur-ic">'+PI.cal+'</span><p class="cur-q">When is your next appointment?</p><a class="btn btn-gold" href="../book/">Book an appointment</a></div></section>')+
+  '<div class="pt-hero pt-hero2">'+'<div class="ph-prof">'+ring(pct,pct+'%','Profile')+'<div><b>Your profile</b><span class="ph-st'+(pct>=100?' ok':'')+'">'+(pct>=100?(p.extraUnlocked&&extra?'Extra '+esc(extra)+'% unlocked':'Complete'):'Finish for extra '+esc(extra||5)+'% off')+'</span>'+(p.vip?'<span class="vip-pill">'+PI.crown+'VIP</span>':'')+'</div></div>'+'</div>';
   // forms packet grid
   h+='<div class="pt-card" id="forms"><div class="pk-head"><h2>Pre-visit forms</h2><span class="pk-count">'+fd+'/'+tot+' Forms Completed'+(fd===tot?' · Ready for Visit':'')+'</span></div>';
   var groups=[['core','Core packet'],['tx','Treatment consent']];
@@ -217,6 +300,9 @@ function bind(p){
   R.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){viewForm=null;openForm=openForm===b.dataset.form?null:b.dataset.form;render();var el=document.querySelector('.form-body');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}});
   R.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){openForm=null;viewForm=viewForm===b.dataset.view?null:b.dataset.view;render();var el=document.querySelector('.form-body');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}});
   R.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var cur=X.profile(email)||{},ex=(cur.extraForms||[]).slice();if(ex.indexOf(b.dataset.add)<0)ex.push(b.dataset.add);X.saveProfile(email,{extraForms:ex});openForm=b.dataset.add;render()}});
+  var pt=document.getElementById('pfToggle');if(pt)pt.onclick=function(){formsOpen=!formsOpen;render();var t=document.getElementById('pfToggle');if(t)try{t.focus({preventScroll:true})}catch(e){}};
+  R.querySelectorAll('[data-print]').forEach(function(b){b.onclick=function(){printForm(b.dataset.print)}});
+  R.querySelectorAll('[data-pdf]').forEach(function(b){b.onclick=function(){savePdf(b.dataset.pdf)}});
   R.querySelectorAll('[data-fclose]').forEach(function(b){b.onclick=function(){openForm=null;viewForm=null;render()}});
   var fm=document.getElementById('fmModal');if(fm){fm.addEventListener('click',function(e){if(e.target===fm){openForm=null;viewForm=null;render()}});document.body.classList.add('fm-open')}else document.body.classList.remove('fm-open');
   R.querySelectorAll('[data-yn]').forEach(function(seg){seg.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===bt)});seg.parentNode.querySelector('input[type=hidden]').value=bt.dataset.v}})});

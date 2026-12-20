@@ -37,8 +37,8 @@ var FORMS=[
 ];
 var SVC_FORM={botox:'neuro',filler:'filler',peel:'peel',weight:'weight'};
 function formById(id){for(var i=0;i<FORMS.length;i++)if(FORMS[i].id===id)return FORMS[i]}
-function clientServices(email){var k=norm(email),out=[];(MA.load().bookings||[]).forEach(function(b){if(norm(b.email)===k&&b.status!=='cancelled'&&out.indexOf(b.service)<0)out.push(b.service)});
-  var p=(MA.load().profiles||{})[k];if(p&&p.treatment&&out.indexOf(p.treatment)<0)out.push(p.treatment);return out}
+function clientServices(email){var k=norm(email),out=[];var add=function(x){if(x&&out.indexOf(x)<0)out.push(x)};(MA.load().bookings||[]).forEach(function(b){if(norm(b.email)===k&&b.status!=='cancelled'){if(Array.isArray(b.services)&&b.services.length)b.services.forEach(add);else add(b.service)}});
+  var p=(MA.load().profiles||{})[k];if(p){if(Array.isArray(p.treatments))p.treatments.forEach(add);add(p.treatment)}return out}
 // packet: core 4 + treatment consents matched to booked services + GFE. p.extraForms = optional forms the client chose to add.
 function packet(p){var email=p&&p.email;var out=FORMS.filter(function(f){return f.group==='core'});
   var svcs=email?clientServices(email):[];var tx=[];

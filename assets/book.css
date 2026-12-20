@@ -225,3 +225,91 @@
 .jrail li.ok,.jrail li.cur{background:transparent;padding:0;border-radius:0;font-weight:inherit}
 .cel .cel-pics{display:block;width:max-content;margin:0 auto 14px}
 .cel .prov-badge{display:block;width:max-content;margin:0 auto 10px}
+
+/* ===== multi-select + flip service cards ===== */
+.bk-lbl-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bk-lbl-row .bk-lbl{margin-bottom:0}
+.bk-hint{font-size:.76rem;color:var(--mut)}
+.svc-grid{align-items:stretch}
+.svc-card{position:relative;border:0;background:transparent;border-radius:22px;overflow:visible;padding:0;perspective:1100px;min-width:0}
+.svc-card:hover{transform:none;border-color:transparent}
+.svc-card.sel{border-color:transparent;box-shadow:none}
+.svc-in{position:relative;display:grid;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.svc-card.flipped .svc-in{transform:rotateY(180deg)}
+.svc-face{grid-area:1/1;position:relative;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:border-color .2s,box-shadow .2s}
+.svc-front{display:flex;flex-direction:column}
+.svc-hit{display:flex;flex-direction:column;flex:1;width:100%;border:0;background:transparent;padding:0;margin:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.svc-card:hover .svc-front{border-color:#e2cfa9}
+.svc-card.sel .svc-face{border-color:var(--gold);box-shadow:0 0 0 4px rgba(191,141,47,.14)}
+.svc-flip-hint{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 8px 4px 6px;border-radius:999px;background:rgba(255,255,255,.9);color:#7a6a55;font-size:.66rem;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 6px rgba(87,76,63,.12);pointer-events:none}
+.svc-flip-hint svg{width:12px;height:12px}
+.svc-add{position:absolute;right:9px;bottom:52px;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(191,141,47,.45);background:rgba(255,255,255,.94);color:#9a7322;border-radius:999px;padding:6px 11px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(87,76,63,.14);transition:background .2s,color .2s}
+.svc-add svg,.sb-add svg{width:13px;height:13px}
+.svc-add.on{background:linear-gradient(135deg,#d9b36a,#bf8d2f);border-color:transparent;color:#fff}
+.svc-card .svc-ck{z-index:2;pointer-events:none}
+.svc-card.sel .svc-ck{display:grid}
+.svc-back{transform:rotateY(180deg);background:linear-gradient(160deg,#fffdf8,#fbf4e6);display:flex;flex-direction:column;padding:14px 12px 12px;cursor:pointer;text-align:left}
+.sb-top{display:flex;align-items:center;gap:8px;padding-right:30px}
+.sb-top b{font-size:.95rem;line-height:1.2}
+.sb-t{margin:9px 0 8px;font-size:.78rem;line-height:1.38;color:#5f554a}
+.sb-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.sb-chips span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #efe3cc;border-radius:999px;padding:3px 8px;font-size:.66rem;font-weight:700;color:#7a6a55}
+.sb-chips svg{width:11px;height:11px;color:var(--gold)}
+.sb-acts{margin-top:auto;display:flex;align-items:center;gap:6px}
+.sb-add{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(191,141,47,.5);background:#fff;color:#9a7322;border-radius:999px;padding:8px 8px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.sb-add.on{background:linear-gradient(135deg,#d9b36a,#bf8d2f);border-color:transparent;color:#fff}
+.sb-flip{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #efe3cc;background:#fff;color:#7a6a55;font-size:1rem;cursor:pointer;display:grid;place-items:center}
+.svc-sum{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;padding:9px 12px;border-radius:16px;background:#fdf9f1;border:1px solid #f0e4cc;font-size:.82rem;color:#5f554a}
+.svc-sum.empty{background:#faf8f5;border-color:var(--line);color:var(--mut)}
+.svc-sum .ss-n b{color:#3d342a}
+.ss-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ss-chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #e8d5ad;border-radius:999px;padding:3px 9px;font-weight:700;color:#8a6620;font-size:.78rem}
+.ss-x{border:0;background:#f6ecd8;color:#8a6620;width:18px;height:18px;border-radius:50%;font-size:.85rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;margin-right:-4px}
+.svc-keep{margin-top:6px;font-size:.78rem;color:#9a7322}
+@media(max-width:400px){.svc-bd{padding:10px}.svc-bd b{font-size:.88rem}.svc-back{padding:12px 10px 10px}.sb-t{font-size:.74rem}.svc-add{padding:5px 9px;font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.svc-in{transition:none}}
+.svc-front .svc-ph{flex:1 1 auto;aspect-ratio:auto;min-height:0}
+.svc-addrow{display:block;height:38px}
+.svc-add{bottom:8px}
+.svc-bd{padding-bottom:4px}
+
+/* ===== deposit card entry ===== */
+.cc{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:12px}
+.cc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cc-lock{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:#7a5a1c}
+.cc-lock svg{width:15px;height:15px;color:var(--gold)}
+.cc-brands{display:inline-flex;gap:5px;flex-wrap:wrap}
+.cc-brand{font-size:.64rem;font-weight:700;letter-spacing:.02em;color:#6b6055;background:#faf7f2;border:1px solid var(--line);border-radius:6px;padding:3px 6px;transition:opacity .2s,border-color .2s,background .2s}
+.cc-brand.on{border-color:var(--gold);background:#fbf1df;color:#8a6418}
+.cc-brand.dim{opacity:.45}
+.cc-in{position:relative}
+.cc-in input{width:100%;letter-spacing:.06em;padding-right:92px}
+.cc-det{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;color:#8a6418;background:#fbf1df;border:1px solid #e8d5ad;border-radius:6px;padding:3px 7px}
+.cc-row{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:10px}
+.cc .field{margin:0}
+
+/* ===== congrats transition ===== */
+body.cg-open{overflow:hidden}
+.cg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(255,252,246,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:cgIn .35s ease both}
+.cg.out{animation:cgOut .42s ease both}
+.cg-card{position:relative;width:min(440px,100%);text-align:center;background:linear-gradient(165deg,#fffdf9,#fbf3e3);border:1px solid #ecdfc8;border-radius:30px;padding:40px 24px 28px;box-shadow:0 30px 70px rgba(120,96,50,.16);overflow:visible}
+.cg-card .cel-fx{inset:-10px;overflow:visible}
+.cg-pics{position:relative;display:inline-block;margin-bottom:16px;animation:pop .7s cubic-bezier(.2,1.3,.4,1)}
+.cg-pics .pp-one.lg,.cg-pics .pp-duo.lg{animation:none}
+.cg-ring{position:absolute;right:-6px;bottom:0;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#d9b36a,#bf8d2f);display:grid;place-items:center;border:4px solid #fff;box-shadow:0 8px 18px rgba(191,141,47,.3)}
+.cg-pics .pp-duo.lg + .cg-ring,.cg-pics:has(.pp-duo) .cg-ring{right:18px}
+.cg-ring svg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);transform:rotate(-90deg)}
+.cg-ring svg circle{fill:none;stroke:#d9b36a;stroke-width:3;stroke-linecap:round;stroke-dasharray:164;stroke-dashoffset:164;animation:cgRing .8s .25s ease forwards}
+.cg-ring svg:nth-of-type(2){position:relative;inset:auto;width:22px;height:22px;transform:none;color:#fff}
+.cg-ring svg:nth-of-type(2) circle{display:none}
+.cg-h{font-size:2.1rem;margin:0 0 8px;animation:cgUp .6s .35s both}
+.cg-s{color:#6b5d4c;font-size:.98rem;line-height:1.45;margin:0 auto 18px;max-width:320px;animation:cgUp .6s .5s both}
+.cg-skip{border:1px solid #e8d5ad;background:#fff;color:#8a6418;border-radius:999px;padding:8px 18px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+@keyframes cgRing{to{stroke-dashoffset:0}}
+@keyframes cgIn{from{opacity:0}to{opacity:1}}
+@keyframes cgOut{to{opacity:0;transform:scale(1.02)}}
+@keyframes cgUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.cg-h{font-size:1.8rem}.cg-card{padding:34px 18px 24px}}
+@media (prefers-reduced-motion:reduce){.cg,.cg.out,.cg-pics,.cg-h,.cg-s{animation:none}.cg-ring svg circle{animation:none;stroke-dashoffset:0}}
+.svc-card:not(.flipped) .svc-back,.svc-card.flipped .svc-front{pointer-events:none}
+.svc-card.flipped .svc-back,.svc-card:not(.flipped) .svc-front{pointer-events:auto}

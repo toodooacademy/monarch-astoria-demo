@@ -142,3 +142,61 @@ body.fm-open{overflow:hidden}
 @media(max-width:420px){.ring{width:66px;height:66px}.ph-forms,.ph-prof,.ph-visit{padding:12px;gap:10px}}
 
 .prov-badge.sm{white-space:nowrap}
+
+/* ===== Current appointment section box ===== */
+.cur-box{background:linear-gradient(160deg,#fdf8ef,#f8efdd);border:1.5px solid #e3c98f;border-radius:28px;padding:16px 14px 14px;margin-bottom:14px;box-shadow:0 16px 38px rgba(150,116,48,.12)}
+.cur-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 12px}
+.cur-eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9a7322}
+.cur-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e3c98f;color:#8a6418;border-radius:999px;padding:4px 11px;font-size:.74rem;font-weight:700}
+.cur-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#d9b36a,#bf8d2f)}
+.cur-grid{display:grid;gap:12px}
+@media(min-width:760px){.cur-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.cur-box{padding:20px 18px 18px}}
+.cur-grid .ph-visit,.cur-grid .ph-forms{box-shadow:0 6px 18px rgba(120,96,50,.06)}
+.cur-grid .ph-visit b{line-height:1.3}
+.pt-hero2{grid-template-columns:1fr!important}
+.cur-none{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:18px 10px 14px}
+.cur-ic{width:56px;height:56px;border-radius:50%;background:#fff;color:var(--gold);display:grid;place-items:center;box-shadow:0 8px 20px rgba(191,141,47,.14)}
+.cur-ic svg{width:26px;height:26px}
+.cur-q{font-family:var(--serif);font-style:italic;font-size:1.45rem;line-height:1.3;color:var(--ink);margin:0}
+@media(max-width:420px){.cur-q{font-size:1.3rem}}
+
+/* ===== expandable pre-visit forms inside Current appointment ===== */
+.cur-grid{grid-template-columns:1fr!important}
+button.ph-forms.pf-toggle{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+button.ph-forms.pf-toggle:hover{border-color:#e2cfa9}
+.pf-toggle>div:not(.ring){flex:1;min-width:0}
+.pf-chev{flex:none;width:32px;height:32px;border-radius:50%;background:#fbf1df;color:#9a7322;display:grid;place-items:center;transition:transform .3s}
+.pf-chev svg{width:16px;height:16px}
+.pf-toggle[aria-expanded=true] .pf-chev{transform:rotate(180deg)}
+.pf-list{display:grid;gap:8px;background:#fff;border:1px solid #ecdfc8;border-radius:22px;padding:10px;animation:fadeUp .3s ease both}
+.pf-row{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:16px;background:#fdfbf7;border:1px solid #f0e8da}
+.pf-row.done{background:#fbf8f0}
+.pf-st{flex:none;width:26px;height:26px;border-radius:50%;border:1.8px solid #d9c9ad;display:grid;place-items:center;background:#fff}
+.pf-row.done .pf-st{border-color:transparent;background:linear-gradient(135deg,#d9b36a,#bf8d2f);color:#fff}
+.pf-st svg{width:14px;height:14px}
+.pf-nm{flex:1;min-width:0}
+.pf-nm b{display:block;font-size:.9rem;line-height:1.3}
+.pf-nm small{display:block;color:var(--mut);font-size:.76rem;margin-top:2px}
+.pf-acts{display:flex;align-items:center;gap:6px;flex:none}
+.pf-pill{flex:none;border:1px solid #e3c98f;background:#fff;color:#8a6418;border-radius:999px;padding:6px 13px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.pf-pill.ok{background:#fbf1df;border-color:#fbf1df}
+.pf-pill.ghost{background:#fff}
+.pf-ic{border:1px solid var(--line);background:#fff;color:#6b6055;border-radius:999px;padding:6px 9px;font:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
+.pf-opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px 2px;font-size:.8rem;color:var(--mut)}
+.fb-acts{flex-wrap:wrap}
+#printSheet{display:none}
+@media print{
+ body.printing>*:not(#printSheet){display:none!important}
+ body.printing #printSheet{display:block!important;color:#222;font-family:Georgia,serif;padding:0}
+ #printSheet .ps-head{display:flex;align-items:center;gap:16px;border-bottom:2px solid #bf8d2f;padding-bottom:10px;margin-bottom:16px;font-family:Arial,sans-serif;font-size:11px;color:#555}
+ #printSheet .ps-head img{height:46px}
+ #printSheet h1{font-size:20px;margin:0 0 10px}
+ #printSheet table{width:100%;border-collapse:collapse;margin:0 0 14px;font-family:Arial,sans-serif;font-size:11.5px}
+ #printSheet th{text-align:left;vertical-align:top;width:34%;padding:5px 8px;color:#555;font-weight:700}
+ #printSheet td{padding:5px 8px;vertical-align:top}
+ #printSheet .ps-info{background:#fbf6ec}
+ #printSheet .ps-rows tr{border-bottom:1px solid #e6dccb}
+ #printSheet .ps-sig{margin-top:14px;font-size:12px}
+ #printSheet .ps-sig b{font-family:"Libre Baskerville",Georgia,serif;font-style:italic;font-size:18px;color:#8a6418}
+ #printSheet .ps-foot{margin-top:24px;font-size:10px;color:#777;font-family:Arial,sans-serif}
+}

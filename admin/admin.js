@@ -11,6 +11,7 @@ function fmtD(s,long){return parse(s).toLocaleDateString('en-US',long?{weekday:'
 function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' h ago';return Math.round(h/24)+' d ago'}
 function services(){return MA.settings.services()}
 function svcName(id){var S=services();for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i].name;var D=(window.MA_DATA||{}).services||[];for(var j=0;j<D.length;j++)if(D[j].id===id)return D[j].name;return id||'—'}
+function svcLabel(b){if(!b)return '—';if(Array.isArray(b.services)&&b.services.length)return b.services.map(svcName).join(' + ');return b.serviceLabel||svcLabel(b)}
 function provName(id){return id==='tam'?'Tam Skopek':id==='rory'?'Rory Skopek':id==='any'?'First available':'—'}
 function initials(n){return (n||'?').split(' ').map(function(x){return x[0]}).join('').slice(0,2).toUpperCase()}
 function label(s){return {noshow:'No-show',requested:'New request',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled',new:'New',contacted:'Contacted',booked:'Booked',open:'Open',followed:'Followed up',recovered:'Recovered',lost:'Closed'}[s]||s}
@@ -35,7 +36,7 @@ function apptsFiltered(){var d=load(),t=today(),A=d.bookings.slice();
   else if(ui.filter==='upcoming')A=A.filter(function(b){return b.date>=t&&b.status!=='cancelled'&&b.status!=='completed'});
   else if(ui.filter==='past')A=A.filter(function(b){return b.date<t||b.status==='completed'||b.status==='cancelled'});
   if(ui.prov!=='all')A=A.filter(function(b){return b.provider===ui.prov});
-  if(ui.q){var q=ui.q.toLowerCase();A=A.filter(function(b){return ((b.name||'')+' '+(b.email||'')+' '+(b.phone||'')+' '+svcName(b.service)).toLowerCase().indexOf(q)>=0})}
+  if(ui.q){var q=ui.q.toLowerCase();A=A.filter(function(b){return ((b.name||'')+' '+(b.email||'')+' '+(b.phone||'')+' '+svcLabel(b)).toLowerCase().indexOf(q)>=0})}
   A.sort(sortA);if(ui.filter==='past')A.reverse();return A}
 function kpi(a,b,c){return '<div class="kpi"><span>'+a+'</span><b>'+b+'</b><small>'+c+'</small></div>'}
 R.appts=function(){var d=load(),t=today(),B=d.bookings;
@@ -50,7 +51,7 @@ R.appts=function(){var d=load(),t=today(),B=d.bookings;
   h+='<div class="list">'+(A.map(apRow).join('')||'<div class="empty">'+(B.length?'No appointments in this view.':'No appointments yet. Bookings made on the website appear here.')+'</div>')+'</div></div>';
   return h};
 function apRow(b){return '<div class="ap" data-ap="'+esc(b.id)+'"><div class="tm">'+fmtT(b.time)+'<small>'+fmtD(b.date)+'</small></div><div class="av">'+esc(initials(b.name))+'</div>'+
-  '<div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+(b.pref==='any'?' (first available)':'')+'</small></div>'+
+  '<div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+provName(b.provider)+(b.pref==='any'?' (first available)':'')+'</small></div>'+
   '<span class="st '+esc(b.status)+'">'+label(b.status)+'</span>'+(X.profile(b.email)?'<span class="st rvb '+revCls(X.profile(b.email))+'">'+revLabel(X.profile(b.email))+'</span>':'')+
   '<div class="acts-r">'+(b.status==='requested'?'<button class="btn sm gold" data-st="confirmed" data-id="'+esc(b.id)+'">Confirm</button>':'')+
   (b.status==='confirmed'?'<button class="btn sm" data-st="completed" data-id="'+esc(b.id)+'">Complete</button>':'')+
@@ -63,7 +64,7 @@ function openAppt(id){var b=findB(id);if(!b)return;
   var H=MA.settings.hours();
   mcard.innerHTML='<div class="mh"><h2>'+esc(b.name)+'</h2><button class="mx" data-close aria-label="Close">×</button></div>'+
    '<div class="md"><span class="st '+esc(b.status)+'">'+label(b.status)+'</span><span class="mut">'+esc(b.id)+' · '+(b.ctype==='returning'?'Returning':'New')+' client</span></div>'+
-   '<dl class="dl"><dt>Treatment</dt><dd>'+esc(svcName(b.service))+'</dd><dt>Provider</dt><dd>'+provName(b.provider)+(b.pref==='any'?' <span class="mut">(chose first available)</span>':'')+'</dd>'+
+   '<dl class="dl"><dt>Treatment</dt><dd>'+esc(svcLabel(b))+'</dd><dt>Provider</dt><dd>'+provName(b.provider)+(b.pref==='any'?' <span class="mut">(chose first available)</span>':'')+'</dd>'+
    '<dt>When</dt><dd>'+fmtD(b.date,true)+', '+fmtT(b.time)+'</dd><dt>Email</dt><dd><a href="mailto:'+esc(b.email)+'">'+esc(b.email)+'</a></dd><dt>Phone</dt><dd><a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a></dd>'+
    (b.note?'<dt>Notes</dt><dd>'+esc(b.note)+'</dd>':'')+'<dt>Requested</dt><dd>'+ago(b.t)+'</dd>'+(X.profile(b.email)?'<dt>Pre-visit forms</dt><dd><span class="st '+revCls(X.profile(b.email))+'">'+revLabel(X.profile(b.email))+'</span></dd>':'')+'</dl>'+
    (X.profile(b.email)?'<div class="macts" style="margin:-4px 0 10px"><button class="btn sm" data-review="'+esc(b.email)+'">Pre-Visit Chart &amp; Forms Review</button></div>':'')+
@@ -122,7 +123,7 @@ R.inq=function(){var L=load().leads.filter(function(l){return l.src!=='Online bo
 
 /* ---------- Unfinished bookings ---------- */
 R.drop=function(){var X=load().dropped;
-  return '<div class="panel"><h2>Clients who started booking but didn’t finish</h2><div class="list">'+(X.map(function(x){return '<div class="it"><div class="av">↺</div><div class="bd"><b>'+(x.name?esc(x.name):'Visitor')+'</b><small>'+esc(svcName(x.service))+' · stopped at '+esc(x.stepName)+' · '+ago(x.t)+(x.contact?' · '+esc(x.contact):'')+'</small></div>'+
+  return '<div class="panel"><h2>Clients who started booking but didn’t finish</h2><div class="list">'+(X.map(function(x){return '<div class="it"><div class="av">↺</div><div class="bd"><b>'+(x.name?esc(x.name):'Visitor')+'</b><small>'+esc(svcLabel(x))+' · stopped at '+esc(x.stepName)+' · '+ago(x.t)+(x.contact?' · '+esc(x.contact):'')+'</small></div>'+
     '<span class="st '+esc(x.status)+'">'+label(x.status)+'</span><select class="ss" data-dst="'+esc(x.id)+'">'+[['open','Open'],['followed','Followed up'],['recovered','Recovered'],['lost','Closed']].map(function(s){return '<option value="'+s[0]+'"'+(x.status===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="empty">No unfinished bookings.</div>')+'</div></div>'};
 
 
@@ -181,7 +182,7 @@ R.pay=function(){var Dp=X.get('deposit'),Po=X.get('payout'),B=load().bookings.fi
    '<p class="mut small">Only the last 4 digits are kept. Never enter full account or card numbers here.</p>'+
    '<div class="macts"><button class="btn gold sm" id="poSave">Save payout setup</button></div></div></div>';
   h+='<div class="panel"><h2>Deposit holds <span class="cnt2">'+B.length+'</span></h2><div class="list">'+(B.slice().sort(sortA).reverse().map(function(b){var ds=(b.deposit&&b.deposit.status)||'hold';
-    return '<div class="it"><div class="av">'+esc(initials(b.name))+'</div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+fmtD(b.date)+' · '+esc(X.money(b.deposit.amount))+(b.deposit.cardName?' · '+esc(b.deposit.cardName):'')+'</small></div>'+
+    return '<div class="it"><div class="av">'+esc(initials(b.name))+'</div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+fmtD(b.date)+' · '+esc(X.money(b.deposit.amount))+(b.deposit.cardName?' · '+esc(b.deposit.cardName):'')+'</small></div>'+
     '<select class="ss" data-depst="'+esc(b.id)+'">'+[['hold','On hold'],['applied','Applied to treatment'],['refunded','Refunded']].map(function(s){return '<option value="'+s[0]+'"'+(ds===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="empty">No deposit holds yet.</div>')+'</div></div>';
   return h};
 
@@ -226,7 +227,7 @@ function openReview(email){var p=X.profile(email);if(!p)return;
   mcard.classList.add('wide');
   mcard.innerHTML='<div class="mh"><h2>Pre-Visit Chart &amp; Forms Review</h2><button class="mx" data-close aria-label="Close">×</button></div>'+
    '<div class="rv-top"><div class="av">'+esc(initials(p.name))+'</div><div class="bd"><b>'+esc(p.name||p.email)+'</b><small>'+esc(p.email)+(p.phone?' · '+esc(p.phone):'')+'</small>'+
-   (up?'<small>'+esc(svcName(up.service))+' · '+fmtD(up.date,true)+', '+fmtT(up.time)+' · '+provName(up.provider)+'</small>':'<small>No upcoming appointment</small>')+'</div><span class="st '+revCls(p)+'" id="rvBadge">'+revLabel(p)+'</span></div>'+
+   (up?'<small>'+esc(svcLabel(up))+' · '+fmtD(up.date,true)+', '+fmtT(up.time)+' · '+provName(up.provider)+'</small>':'<small>No upcoming appointment</small>')+'</div><span class="st '+revCls(p)+'" id="rvBadge">'+revLabel(p)+'</span></div>'+
    '<div class="rv-prog"><span>'+fd+'/'+pk.length+' Forms Completed'+(fd===pk.length?' · Ready for Visit':'')+'</span><div class="bp2"><i style="width:'+Math.round(fd/pk.length*100)+'%"></i></div></div>'+
    alertBadges(p)+
    '<div class="rf-list">'+pk.map(function(f){return reviewForm(f,p.forms&&p.forms[f.id])}).join('')+'</div>'+
@@ -256,7 +257,7 @@ R.remind=function(){var Rm=X.get('reminders'),t=today(),d=load();
   var pend=up.filter(function(b){var p=profByBooking(b);return X.formsDone(p)<X.formsTotal(p)});
   h+='<div class="panel mail-prev"><div class="mail-prev-h"><h2>Preview branded emails</h2></div><div class="mail-prev-b">'+[['booking','Booking confirmation'],['promo','Promo · first visit'],['promo&audience=returning','Promo · welcome back'],['signup','Portal welcome'],['reminder','Form reminder']].map(function(x){return '<a class="btn sm" target="_blank" rel="noopener" href="https://monarch-astoria-mail.toodoo-stories-app.workers.dev/preview?type='+x[0]+'">'+x[1]+'</a>'}).join('')+'</div></div>';
   h+='<div class="panel"><h2>Upcoming visits &amp; form status</h2>'+(pend.length>1?'<div class="macts" style="margin:-4px 0 12px"><button class="btn sm gold" data-rall data-ids="'+esc(pend.map(function(b){return b.id}).join(','))+'">Send reminders to all pending ('+pend.length+')</button></div>':'')+'<div class="list">'+(up.map(function(b){var p=profByBooking(b),fd=X.formsDone(p);var log=(d.reminderLog||[]).filter(function(r){return r.booking===b.id});
-    return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):(log[0].delivery==='emailed'?'emailed':'sent'))+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
+    return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):(log[0].delivery==='emailed'?'emailed':'sent'))+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
     '<span class="st '+revCls(profByBooking(b))+'">'+revLabel(profByBooking(b))+'</span>'+
     (fd<4?'<div class="acts-r"><button class="btn sm gold" data-rsend="'+esc(b.id)+'">Send Form Reminder</button><button class="btn sm" data-rsched="'+esc(b.id)+'">Schedule</button></div>':'')+'</div>'}).join('')||'<div class="empty">No upcoming visits.</div>')+'</div></div>';
   var L=(d.reminderLog||[]);
