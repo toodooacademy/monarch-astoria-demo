@@ -284,3 +284,6 @@ html.pin-locked #pin-gate{min-height:100vh;min-height:100dvh;display:flex;align-
 .rvb{font-size:.68rem}
 
 @media(min-width:861px){.side{overflow-y:auto}}
+
+.mail-prev-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mail-prev-b .btn{text-decoration:none}

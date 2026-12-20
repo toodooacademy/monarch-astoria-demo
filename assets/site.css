@@ -231,3 +231,11 @@ section{padding:64px 0}
 .gr-foot .btn{display:inline-flex;align-items:center;gap:8px}
 
 @media(min-width:860px) and (max-width:1240px){.nav{gap:16px;font-size:.9rem}}
+
+
+/* branded email status notes */
+.mail-note{display:inline-flex;align-items:center;gap:6px;margin:10px auto 0;padding:6px 14px;border-radius:999px;background:#f6f3ec;border:1px solid #e7ded2;color:#574c3f;font-size:.86rem;animation:mailIn .4s ease both}
+.mail-note[hidden]{display:none}
+.mail-note span{color:#bf8d2f;font-weight:700}
+.promo-sent{display:flex;width:max-content;margin:0 auto 12px}
+@keyframes mailIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

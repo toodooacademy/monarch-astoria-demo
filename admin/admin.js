@@ -240,7 +240,7 @@ function openReview(email){var p=X.profile(email);if(!p)return;
   function saveNote(){var cur=X.profile(email)||{},r=Object.assign({},cur.review||{});r.note=document.getElementById('rvNote').value.trim();X.saveProfile(email,{review:r})}
   document.getElementById('rvSaveNote').onclick=function(){saveNote();toast('Note saved')};
   var mk=document.getElementById('rvMark');if(mk)mk.onclick=function(){saveNote();var cur=X.profile(email)||{},r=Object.assign({},cur.review||{});r.reviewed=true;r.at=Date.now();r.changedAfterReview=false;X.saveProfile(email,{review:r});toast('Marked reviewed in advance');openReview(email);render()};
-  var rm=document.getElementById('rvRemind');if(rm)rm.onclick=function(){saveNote();logReminder(up.id,'');toast('Form reminder logged')};
+  var rm=document.getElementById('rvRemind');if(rm)rm.onclick=function(){saveNote();logReminder(up.id,'');sendReminderEmail(up.id,rm)};
 }
 var _closeModal=closeModal;
 closeModal=function(){_closeModal();mcard.classList.remove('wide')};
@@ -253,13 +253,25 @@ R.remind=function(){var Rm=X.get('reminders'),t=today(),d=load();
    '<label class="fl">Reminder message<textarea id="rmTpl" rows="3">'+esc(Rm.template)+'</textarea></label><p class="mut small">{first} = client first name, {link} = portal link.</p>'+
    '<div class="macts"><button class="btn gold sm" id="rmSave">Save reminder settings</button></div></div>';
   var up=d.bookings.filter(function(b){return b.date>=t&&b.status!=='cancelled'}).sort(sortA);
-  h+='<div class="panel"><h2>Upcoming visits &amp; form status</h2><div class="list">'+(up.map(function(b){var p=profByBooking(b),fd=X.formsDone(p);var log=(d.reminderLog||[]).filter(function(r){return r.booking===b.id});
-    return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):'sent')+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
+  var pend=up.filter(function(b){var p=profByBooking(b);return X.formsDone(p)<X.formsTotal(p)});
+  h+='<div class="panel mail-prev"><div class="mail-prev-h"><h2>Preview branded emails</h2></div><div class="mail-prev-b">'+[['booking','Booking confirmation'],['promo','Promo · first visit'],['promo&audience=returning','Promo · welcome back'],['signup','Portal welcome'],['reminder','Form reminder']].map(function(x){return '<a class="btn sm" target="_blank" rel="noopener" href="https://monarch-astoria-mail.toodoo-stories-app.workers.dev/preview?type='+x[0]+'">'+x[1]+'</a>'}).join('')+'</div></div>';
+  h+='<div class="panel"><h2>Upcoming visits &amp; form status</h2>'+(pend.length>1?'<div class="macts" style="margin:-4px 0 12px"><button class="btn sm gold" data-rall data-ids="'+esc(pend.map(function(b){return b.id}).join(','))+'">Send reminders to all pending ('+pend.length+')</button></div>':'')+'<div class="list">'+(up.map(function(b){var p=profByBooking(b),fd=X.formsDone(p);var log=(d.reminderLog||[]).filter(function(r){return r.booking===b.id});
+    return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcName(b.service))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):(log[0].delivery==='emailed'?'emailed':'sent'))+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
     '<span class="st '+revCls(profByBooking(b))+'">'+revLabel(profByBooking(b))+'</span>'+
     (fd<4?'<div class="acts-r"><button class="btn sm gold" data-rsend="'+esc(b.id)+'">Send Form Reminder</button><button class="btn sm" data-rsched="'+esc(b.id)+'">Schedule</button></div>':'')+'</div>'}).join('')||'<div class="empty">No upcoming visits.</div>')+'</div></div>';
   var L=(d.reminderLog||[]);
   h+='<div class="panel"><h2>Reminder log</h2><div class="list">'+(L.map(function(r){return '<div class="it"><div class="av">◔</div><div class="bd"><b>'+esc(r.name)+'</b><small>'+(r.scheduledFor?'Scheduled for '+esc(r.scheduledFor):'Sent')+' · '+esc(r.channel)+' · '+new Date(r.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</small><small>'+esc(r.message)+'</small></div></div>'}).join('')||'<div class="empty">No reminders yet.</div>')+'</div></div>';
   return h};
+function sendReminderEmail(id,btn,after,quiet){
+  var d=load(),b=null;d.bookings.forEach(function(x){if(x.id===id)b=x});
+  if(!b||!window.MAMail){if(!quiet)toast('Form reminder logged');if(after)after();return Promise.resolve({ok:false})}
+  var p=X.profile(b.email)||{email:b.email},pk=X.packet(p),pendingForms=pk.filter(function(f){return !(p.forms&&p.forms[f.id]&&p.forms[f.id].done)}).map(function(f){return f.title});
+  var Rm=X.get('reminders'),custom=String(Rm.template||'').replace('{first}',(b.name||'').split(' ')[0]).replace('{link}','').trim();
+  if(btn){btn.disabled=true;btn.textContent='Sending…'}
+  return MAMail.send('reminder',b.email,{name:b.name,date:fmtD(b.date,true),time:fmtT(b.time),practitioner:(b.provider==='tam'||b.provider==='rory')?provName(b.provider)+', NP':provName(b.provider),pendingCount:pendingForms.length,totalForms:pk.length,pendingForms:pendingForms,email:b.email}).then(function(r){
+    var dd=load();(dd.reminderLog||[]).forEach(function(x){if(x.booking===id&&!x.scheduledFor&&!x.delivery){x.delivery=r.ok?'emailed':'not delivered';x.mailId=r.id||''}});save(dd);
+    if(!quiet)toast(r.ok?'Reminder emailed to '+b.email:'Form reminder logged · email not sent');
+    if(after)after();return r})}
 function logReminder(id,when){var d=load(),b=null;d.bookings.forEach(function(x){if(x.id===id)b=x});if(!b)return;var Rm=X.get('reminders');
   var msg=String(Rm.template||'').replace('{first}',(b.name||'').split(' ')[0]).replace('{link}',location.origin+location.pathname.replace(/admin\/.*$/,'')+'portal/?email='+encodeURIComponent(b.email));
   d.reminderLog=d.reminderLog||[];d.reminderLog.unshift({id:'R'+Date.now(),t:Date.now(),booking:id,name:b.name,email:b.email,channel:{both:'SMS + Email',email:'Email',sms:'SMS'}[Rm.channel]||Rm.channel,scheduledFor:when||'',message:msg});d.bookings.forEach(function(x){if(x.id===id){x.reminders=(x.reminders||0)+1}});save(d)}
@@ -297,7 +309,13 @@ bind=function(){_bind();
   // reminders
   var rs=document.getElementById('rmSave');if(rs)rs.onclick=function(){var Rm=X.get('reminders');Rm.timing=[];V.querySelectorAll('[data-rt]').forEach(function(c){if(c.checked)Rm.timing.push(c.dataset.rt)});Rm.channel=document.getElementById('rmChannel').value;Rm.template=document.getElementById('rmTpl').value.trim();X.set('reminders',Rm);toast('Reminder settings saved');render()};
   V.querySelectorAll('[data-rt]').forEach(function(c){c.onchange=function(){c.closest('.chk-chip').classList.toggle('on',c.checked)}});
-  V.querySelectorAll('[data-rsend]').forEach(function(b){b.onclick=function(){logReminder(b.dataset.rsend,'');toast('Form reminder logged');render()}});
+  V.querySelectorAll('[data-rsend]').forEach(function(b){b.onclick=function(){logReminder(b.dataset.rsend,'');sendReminderEmail(b.dataset.rsend,b,render)}});
+  V.querySelectorAll('[data-rall]').forEach(function(b){b.onclick=function(){
+    var ids=(b.dataset.ids||'').split(',').filter(Boolean);if(!ids.length)return;
+    b.disabled=true;b.textContent='Sending…';
+    Promise.all(ids.map(function(id){logReminder(id,'');return sendReminderEmail(id,null,null,true)})).then(function(rs){
+      var ok=rs.filter(function(r){return r&&r.ok}).length;
+      toast(ok===ids.length?'Reminders emailed to '+ok+' client'+(ok===1?'':'s'):'Emailed '+ok+' of '+ids.length+' reminders');render()})}});
   V.querySelectorAll('[data-rsched]').forEach(function(b){b.onclick=function(){openSchedule(b.dataset.rsched)}});
 };
 

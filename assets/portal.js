@@ -77,7 +77,7 @@ function auth(){
     if(a.length<6){err.textContent='Please use at least 6 characters.';return}
     if(a!==b){err.textContent='The passwords don’t match.';return}
     ensureProfileFor(pending);
-    X.sha256(a).then(function(hx){X.saveProfile(pending,{pwHash:hx,activatedAt:Date.now()});signIn(pending)})};
+    X.sha256(a).then(function(hx){X.saveProfile(pending,{pwHash:hx,activatedAt:Date.now()});if(window.MAMail){var pf=X.profile(pending)||{};MAMail.send('signup',pending,{name:pf.name||'',vip:!!pf.vip,email:pending})}signIn(pending)})};
 }
 function ensureProfileFor(em){if(!X.profile(em)){var b=bookingsFor(em)[0];if(b)X.saveProfile(em,{name:b.name,phone:b.phone,lastBooking:b.id,treatment:b.service,practitioner:b.provider,date:b.date,time:b.time,half:true})}}
 

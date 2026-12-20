@@ -94,7 +94,7 @@ function render(){
     '<ol class="jrail" aria-label="Next steps"><li class="ok"><span class="jr-ic">'+BI.check+'</span><b>Booked</b></li><li class="'+(prof&&prof.pwHash?'ok':'cur')+'"><span class="jr-ic">'+(prof&&prof.pwHash?BI.check:BI.lock)+'</span><b>Set Password</b></li><li><span class="jr-ic">'+BI.clip+'</span><b>Pre-Visit Forms</b></li></ol>'+
     '<div class="cel">'+sparkles()+'<div class="cel-pics">'+provPics(st.provider,st.assigned,'lg')+'<span class="cel-check">'+BI.check+'</span></div>'+
     '<div class="prov-badge">'+esc(provLabel(st.provider,st.assigned))+'</div>'+
-    '<h1 class="bk-h">You’re booked, '+first+'!</h1></div>'+
+    '<h1 class="bk-h">You’re booked, '+first+'!</h1>'+(st.mailNote?'<p class="mail-note" id="mailNote">'+st.mailNote+'</p>':'<p class="mail-note" id="mailNote" hidden></p>')+'</div>'+
     '<div class="appt"><div class="appt-ph"><img src="../assets/img/'+(SVCIMG[st.service]||'consult')+'.jpg" alt="'+esc(s2?s2.name:'')+' at Monarch Astoria">'+'<span class="appt-ref">'+esc(st.ref)+'</span></div>'+
     '<div class="appt-stats"><div class="stat"><span class="st-ic">'+((IC[(s2||{}).ic||'sparkle'])||'')+'</span><small>Service</small><b>'+esc(s2?s2.name:'')+'</b><em>'+esc(prov(st.assigned).name)+', NP</em></div>'+
     '<div class="stat"><span class="st-ic">'+BI.cal+'</span><small>Date &amp; Time</small><b>'+fmtD(st.date)+'</b><em>'+fmtT(st.time)+'</em></div>'+
@@ -148,7 +148,7 @@ function bind(){
     function bad(m){err.textContent=m;err.classList.add('show')}
     if(a.length<6)return bad('Please use at least 6 characters.');
     if(a!==b)return bad('The passwords don’t match.');
-    X.sha256(a).then(function(hx){X.saveProfile(st.email,{pwHash:hx,activatedAt:Date.now()});activated=true;try{sessionStorage.setItem('ma_portal_session',X.norm(st.email))}catch(e){}render()})};
+    X.sha256(a).then(function(hx){X.saveProfile(st.email,{pwHash:hx,activatedAt:Date.now()});activated=true;if(window.MAMail)MAMail.send('signup',st.email,{name:st.name,email:st.email});try{sessionStorage.setItem('ma_portal_session',X.norm(st.email))}catch(e){}render()})};
 }
 function confirmBooking(){
   if(DEP.on){var cn=document.getElementById('c-name');st.cardName=cn.value.trim();document.getElementById('cardErr').classList.toggle('show',!st.cardName);if(!st.cardName)return}
@@ -161,7 +161,12 @@ function confirmBooking(){
   // half-complete the client profile
   var ex=X.profile(st.email)||{};
   X.saveProfile(st.email,{name:st.name,phone:st.phone,lastBooking:st.ref,treatment:st.service,practitioner:pid,date:st.date,time:st.time,half:true});
-  st.confirmed=true;go(4)}
+  st.confirmed=true;st.mailNote='';go(4);
+  if(window.MAMail){var dep=DEP.on?money(DEP.amount)+' refundable deposit (applied to your visit or refunded)':'';
+    MAMail.send('booking',st.email,{name:st.name,service:svc(st.service)?svc(st.service).name:st.service,practitioner:prov(st.assigned).name+', NP',date:fmtD(st.date,true),time:fmtT(st.time),deposit:dep,email:st.email}).then(function(r){
+      st.mailNote=r.ok?'<span aria-hidden="true">✓</span> Confirmation email sent to '+esc(st.email):'';
+      var n=document.getElementById('mailNote');if(n&&r.ok){n.innerHTML=st.mailNote;n.hidden=false}})}
+}
 function ics(){var dt=parse(st.date),h=+st.time.slice(0,2),m=+st.time.slice(3);dt.setHours(h,m);var e=new Date(dt.getTime()+(+HRS.slot||30)*60000);
   var f=function(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00'};
   var txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Monarch Astoria//Booking//EN','BEGIN:VEVENT','UID:'+st.ref+'@monarchastoria','DTSTAMP:'+f(new Date()),'DTSTART:'+f(dt),'DTEND:'+f(e),'SUMMARY:'+(svc(st.service)?svc(st.service).name:'Visit')+' · Monarch Astoria Aesthetics','LOCATION:8055 La Mesa Blvd Suite 101\\, La Mesa\\, CA 91942','END:VEVENT','END:VCALENDAR'].join('\r\n');

@@ -165,7 +165,8 @@ function openModal(){
   var pct=promo.pct!==''&&promo.pct!=null?promo.pct+'%':'';
   var h='<div class="promo-card"><button type="button" class="promo-x" data-pclose aria-label="Close">×</button><img src="'+(location.pathname.replace(/[^/]*$/,''))+'assets/img/butterfly.png" alt="" class="promo-bf">';
   if(c){
-    h+='<div class="eyebrow">'+(kind==='first'?'First visit':'Welcome back')+'</div><h2>Your '+esc(pct)+' discount</h2><p class="promo-sub">Use this code at your visit.</p><div class="promo-code" id="promoCode">'+esc(c)+'</div><button type="button" class="btn btn-ghost" data-pcopy>Copy code</button> <a class="btn btn-gold" href="book/">Book now</a>';
+    var sentTo=ls('ma_promo_sent_'+kind);
+    h+='<div class="eyebrow">'+(kind==='first'?'First visit':'Welcome back')+'</div><h2>Your '+esc(pct)+' discount</h2><p class="promo-sub">Use this code at your visit.</p>'+(sentTo?'<p class="mail-note promo-sent">✓ Sent to '+esc(sentTo)+'</p>':'')+'<div class="promo-code" id="promoCode">'+esc(c)+'</div><button type="button" class="btn btn-ghost" data-pcopy>Copy code</button> <a class="btn btn-gold" href="book/">Book now</a>';
   }else{
     h+='<div class="eyebrow">'+(kind==='first'?'A gift for your first visit':'Welcome back')+'</div><h2>'+esc(promo.headline)+'</h2>'+
       (pct?'<div class="promo-pct">'+esc(pct)+' <small>off</small></div>':'')+
@@ -183,6 +184,7 @@ function openModal(){
     d.promoClaims.unshift({id:'PC'+Date.now(),t:Date.now(),email:em,kind:kind,code:code,pct:promo.pct,status:'claimed'});
     d.leads.unshift({id:'L'+Date.now(),t:Date.now(),name:'',contact:em,topic:(kind==='first'?'First-time visitor promo':'Returning visitor promo'),msg:'Claimed code '+code+(promo.pct?' ('+promo.pct+'% off)':''),status:'new',src:'Promotion',promo:kind,code:code});
     MA.save(d);ls('ma_promo_claimed_'+kind,code);
+    if(window.MAMail)MAMail.send('promo',em,{audience:kind,headline:promo.headline,discount:promo.pct,code:code}).then(function(r){if(r.ok){ls('ma_promo_sent_'+kind,em);if(modal&&modal.classList.contains('open'))openModal()}});
     openModal();renderBar();
   };setTimeout(function(){var i=document.getElementById('promoEmail');if(i)i.focus()},80)}
   var cp=modal.querySelector('[data-pcopy]');if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(claimed(kind))}catch(e){}cp.textContent='Copied'};
