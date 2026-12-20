@@ -1,13 +1,8 @@
-# Monarch Astoria Aesthetics demo
+# Monarch Astoria Aesthetics
 
-Live demo: https://toodooacademy.github.io/monarch-astoria-demo/
+Website: https://toodooacademy.github.io/monarch-astoria-demo/
 
 - Booking: https://toodooacademy.github.io/monarch-astoria-demo/book/
-- Patient portal: https://toodooacademy.github.io/monarch-astoria-demo/portal/ (demo account patient@example.com / demo)
-- Owner dashboard: https://toodooacademy.github.io/monarch-astoria-demo/admin/ (demo account admin@example.com / demo)
+- Owner backend: https://toodooacademy.github.io/monarch-astoria-demo/admin/ (4-digit PIN)
 
-Build brief: [BRIEF.md](BRIEF.md)
-
-Static HTML, CSS and JS. Bookings, leads and dropped bookings are stored in the visitor's browser (localStorage) for the demo; nothing is sent anywhere.
-
-Demo by TOP Consulting. Preview only, not Monarch Astoria Aesthetics' official website.
+Static HTML, CSS and JS on GitHub Pages. Bookings and inquiries are saved in the browser (localStorage) on the device where they were made.
