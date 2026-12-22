@@ -9,6 +9,7 @@ html:not(.auth-locked) #auth-gate{display:none}
   position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
   background:radial-gradient(circle at 20% 10%,#fffdf8 0%,#f7f3eb 55%,#f2ece0 100%);
   overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
 }
 .ag-card{
   width:min(440px,100%);background:#fff;border:1px solid #e9e0d2;border-radius:28px;

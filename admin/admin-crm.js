@@ -1329,11 +1329,11 @@ window.MACRM={
 };
 
 /* ===== Boot ===== */
-ensureCrmSeeded(load());
-initAuthGate();
-initVaultModal();
-syncTopBar();
-startInactivityWatcher();
-watchAppointments();
-setTimeout(function(){if(getL1())window.dispatchEvent(new Event('ma-unlocked'));enhanceAppointmentsView();syncTopBar();},120);
+try{initAuthGate();}catch(e){try{console.warn('initAuthGate failed',e)}catch(x){}}
+try{initVaultModal();}catch(e){try{console.warn('initVaultModal failed',e)}catch(x){}}
+try{ensureCrmSeeded(load());}catch(e){try{console.warn('ensureCrmSeeded failed',e)}catch(x){}}
+try{syncTopBar();}catch(e){try{console.warn('syncTopBar failed',e)}catch(x){}}
+try{startInactivityWatcher();}catch(e){try{console.warn('startInactivityWatcher failed',e)}catch(x){}}
+try{watchAppointments();}catch(e){try{console.warn('watchAppointments failed',e)}catch(x){}}
+setTimeout(function(){try{if(getL1())window.dispatchEvent(new Event('ma-unlocked'));enhanceAppointmentsView();syncTopBar();}catch(e){}},120);
 })();

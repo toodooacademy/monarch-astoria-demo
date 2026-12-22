@@ -149,7 +149,7 @@ function run(){
  if(changed)MA.save(d);
  try{localStorage.setItem(SEED_KEY,'2')}catch(e){}
 }
-run();
+try{run();}catch(e){try{console.warn("demo-seed skipped",e)}catch(x){}}
 
 // Admin auto sign-in removed: always use the normal Admin sign-in screen.
 (function(){
