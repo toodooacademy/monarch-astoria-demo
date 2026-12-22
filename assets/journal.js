@@ -28,7 +28,7 @@ function faceMap(){
     return '<g class="fm-dot" data-area="'+main+'" tabindex="0">'+line+'<circle cx="'+a[2]+'" cy="'+a[3]+'" r="8.5" class="fm-halo"/><circle cx="'+a[2]+'" cy="'+a[3]+'" r="4.2" class="fm-core"/>'+lbl+'</g>';
   }).join('');
   return '<div class="fmap" id="fmap"><div class="fmap-art"><svg viewBox="0 0 300 300" role="img" aria-label="Treatment area map" style="border-radius:20px;background:#fffdf9">'+
-   '<image href="../assets/img/face-map.jpg" x="15" y="0" width="270" height="270" preserveAspectRatio="xMidYMid meet"/>'+
+   '<image href="../assets/img/face-map.jpg" x="0" y="0" width="300" height="300" preserveAspectRatio="xMidYMid meet"/>'+
    dots+'</svg></div>'+
    '<div class="fmap-list">'+[['forehead','Forehead lines','Softens horizontal lines'],['glabella','11s (glabella)','Smooths frown lines'],['crows','Crow’s feet','Softens lines by the eyes'],['bunny','Bunny lines','Smooths lines on the nose'],['lipflip','Lip flip','Gently rolls the upper lip out'],['masseter','Masseter','Relaxes the jaw muscle'],['neck','Neck bands','Softens vertical neck bands']].map(function(a){return '<button type="button" class="fm-item" data-area="'+a[0]+'"><b>'+esc(a[1])+'</b><small>'+esc(a[2])+'</small></button>'}).join('')+'</div></div>'}
 function bindMap(){var m=document.getElementById('fmap');if(!m)return;
