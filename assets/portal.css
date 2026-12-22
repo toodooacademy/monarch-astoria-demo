@@ -213,3 +213,15 @@ button.ph-forms.pf-toggle:hover{border-color:#e2cfa9}
   .pf-row{flex-wrap:wrap;gap:8px 10px;padding:10px}
   .pf-acts{width:100%;justify-content:flex-end;flex-wrap:wrap;padding-left:36px}
 }
+
+/* demo sign-in note, visit history, saved preferences */
+.pt-demo-note{margin:-4px 0 14px;text-align:center;font-size:13px;color:#8a7a5c}
+.vh-list{display:flex;flex-direction:column;gap:8px}
+.vh-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #efe6d6;border-radius:14px;background:#fffdf9}
+.vh-bd{flex:1;display:flex;flex-direction:column}
+.vh-bd small{color:#8a8070}
+.vh-st{font-size:12px;padding:4px 10px;border-radius:999px;background:#e9f5ee;color:#2f7a4c}
+.sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sp-grid>div{padding:10px 12px;border:1px solid #efe6d6;border-radius:14px;background:#fffdf9;display:flex;flex-direction:column}
+.sp-grid span{font-size:12px;color:#8a8070}
+@media(max-width:520px){.sp-grid{grid-template-columns:1fr}}

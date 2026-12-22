@@ -27,6 +27,8 @@ try{email=X.norm(sessionStorage.getItem(SESS)||'')}catch(e){}
 if(!email&&pending){var pp=X.profile(pending);mode=(pp&&pp.pwHash)?'signin':'activate'}
 var tab=q.get('tab')==='activate'?'activate':mode;
 
+function demoEmail(){var D=window.MA&&MA.demo;return (D&&D.enabled&&D.portal&&!pending)?D.portal.email:''}
+function demoPw(){var D=window.MA&&MA.demo;return demoEmail()?D.portal.password:''}
 function bookingsFor(em){return (MA.load().bookings||[]).filter(function(b){return X.norm(b.email)===em})}
 function upcomingFor(em){return bookingsFor(em).filter(function(b){return b.date>=today()&&b.status!=='cancelled'}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1})}
 function known(em){return !!(X.profile(em)||bookingsFor(em).length)}
@@ -40,8 +42,9 @@ function auth(){
    '<div class="seg pt-tabs" role="tablist"><button type="button" data-tab="signin" class="'+(!isAct?'on':'')+'">Sign in</button><button type="button" data-tab="activate" class="'+(isAct?'on':'')+'">First time? Activate</button></div>';
   if(!isAct){
     h+='<form id="si" novalidate>'+
-     '<div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" inputmode="email" autocomplete="username" value="'+esc(pending)+'"></div>'+
-     '<div class="field"><label for="siPw">Password</label><input id="siPw" type="password" autocomplete="current-password"></div>'+
+     '<div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" inputmode="email" autocomplete="username" value="'+esc(pending||demoEmail())+'"></div>'+
+     '<div class="field"><label for="siPw">Password</label><input id="siPw" type="password" autocomplete="current-password" value="'+esc(demoPw())+'"></div>'+
+     (demoEmail()?'<p class="pt-demo-note">Your details are filled in for you. Just tap Sign in.</p>':'')+
      '<div class="pt-err" id="siErr">'+(notice?esc(notice):'')+'</div><button class="btn btn-gold" type="submit">Sign in</button></form>';
   }else{
     var p=pending?X.profile(pending):null, bk=pending?bookingsFor(pending)[0]:null;
@@ -262,6 +265,15 @@ function render(){
   h+=(up?'<section class="cur-box" aria-labelledby="curTtl"><div class="cur-head"><span class="cur-eyebrow" id="curTtl">Current appointment</span><span class="cur-pill">'+stLbl+'</span></div><div class="cur-grid">'+visitCard+formsCard+'</div></section>'
     :'<section class="cur-box cur-empty" aria-labelledby="curTtl"><div class="cur-head"><span class="cur-eyebrow" id="curTtl">Current appointment</span></div><div class="cur-none"><span class="cur-ic">'+PI.cal+'</span><p class="cur-q">When is your next appointment?</p><a class="btn btn-gold" href="../book/">Book an appointment</a></div></section>')+
   '<div class="pt-hero pt-hero2">'+'<div class="ph-prof">'+ring(pct,pct+'%','Profile')+'<div><b>Your profile</b><span class="ph-st'+(pct>=100?' ok':'')+'">'+(pct>=100?(p.extraUnlocked&&extra?'Extra '+esc(extra)+'% unlocked':'Complete'):'Finish for extra '+esc(extra||5)+'% off')+'</span>'+(p.vip?'<span class="vip-pill">'+PI.crown+'VIP</span>':'')+'</div></div>'+'</div>';
+  // visit history & saved preferences
+  var pastB=bookingsFor(email).filter(function(b){return b.date<today()&&b.status!=='cancelled'}).sort(function(a,b){return (b.date+b.time)>(a.date+a.time)?1:-1});
+  if(pastB.length){h+='<div class="pt-card pt-hist"><div class="pk-head"><h2>Visit history</h2><span class="pk-count">'+pastB.length+' private appointment'+(pastB.length===1?'':'s')+'</span></div><div class="vh-list">'+pastB.map(function(b){
+    return '<div class="vh-row">'+provPics(b,'sm')+'<div class="vh-bd"><b>'+esc(svcLabel(b))+'</b><small>'+fmtD(b.date)+' · '+esc(b.pref==='any'?'Tam or Rory Skopek, NP':provName(b.provider))+'</small></div><span class="vh-st">Completed</span></div>'}).join('')+'</div></div>'}
+  if(p.preferences){var prf=p.preferences;h+='<div class="pt-card pt-prefs"><h2>Saved preferences</h2><div class="sp-grid">'+
+    (prf.provider?'<div><span>Preferred provider</span><b>'+esc(provName(prf.provider))+'</b></div>':'')+
+    (prf.time?'<div><span>Preferred time</span><b>'+esc(prf.time)+'</b></div>':'')+
+    (prf.preferredContact?'<div><span>Preferred contact</span><b>'+esc(prf.preferredContact)+'</b></div>':'')+
+    (prf.notes?'<div><span>Comfort notes</span><b>'+esc(prf.notes)+'</b></div>':'')+'</div></div>'}
   // forms packet grid
   h+='<div class="pt-card" id="forms"><div class="pk-head"><h2>Pre-visit forms</h2><span class="pk-count">'+fd+'/'+tot+' Forms Completed'+(fd===tot?' · Ready for Visit':'')+'</span></div>';
   var groups=[['core','Core packet'],['tx','Treatment consent']];

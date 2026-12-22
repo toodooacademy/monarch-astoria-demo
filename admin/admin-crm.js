@@ -328,7 +328,7 @@ function getMasterClients(){
     map[k].bookings=map[k].bookings||[];
     map[k].bookings.push(b);
     if(!map[k].phone&&b.phone) map[k].phone=b.phone;
-    if(b.date&&(!map[k].lastVisit||b.date>map[k].lastVisit)) map[k].lastVisit=b.date;
+    if(b.date&&b.date<=todayYmd()&&(!map[k].lastVisit||b.date>map[k].lastVisit)) map[k].lastVisit=b.date;
   });
   // 3. Compute totals, form status, clinical flags
   var list=Object.keys(map).map(function(k){
@@ -348,7 +348,7 @@ function getMasterClients(){
     var bookedCompleted=c.bookings.filter(function(b){return b.status==='completed'}).length;
     c.visitCount=Math.max(Number(c.visits)||0,(c.spend||[]).length,bookedCompleted);
     c.avgSpend=c.visitCount>0?Math.round(c.totalSpent/c.visitCount):c.totalSpent;
-    c.ssProgress=Math.min(10,Number(c.ss||c.visitCount||0));
+    c.ssProgress=Math.min(10,(c.ss!=null&&c.ss!=='')?Number(c.ss)||0:Number(c.visitCount||0));
     c.summary=buildClinicalSummary(prof,c.bookings[0]);
     c.tier=c.tier||(c.visitCount>=3?'vip':c.visitCount===2?'second':'first');
     return c;
@@ -525,6 +525,7 @@ function initAuthGate(){
     window.dispatchEvent(new Event('resize'));
   }
   function signOut(){
+    try{sessionStorage.setItem('ma_admin_demo_signed_out','1')}catch(e){}
     setL1(null);
     lockVault(true);
     root.classList.add('auth-locked');
@@ -872,6 +873,7 @@ function renderClientsTab(){
         '<div class="cl-main"><b>'+esc(c.name)+'</b><small>'+esc(c.fav)+' · '+esc(c.email)+'</small></div>'+
         '<div class="cl-cols">'+
           '<span class="cl-tier '+esc(c.tier)+'">'+tierLbl+'</span>'+
+          (c.level?'<span class="cl-level">'+esc(c.level)+'</span>':'')+
           '<span class="cl-ss">★ '+c.ssProgress+'/10</span>'+
           '<div class="cl-stat"><b>'+c.visitCount+'</b><small>Visits</small></div>'+
           '<div class="cl-stat spend"><b>'+fmtMoney(c.totalSpent)+'</b><small>Total Spent</small></div>'+

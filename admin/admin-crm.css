@@ -338,3 +338,4 @@ html:not(.auth-locked) #auth-gate{display:none}
   .cl-cols{width:100%;justify-content:space-between}
   .cl-stat{text-align:left;min-width:auto}
 }
+.cl-level{font-size:12px;padding:4px 10px;border-radius:999px;background:#fbf6ec;color:#8a6a2f;border:1px solid #ecdfc4;white-space:nowrap}
