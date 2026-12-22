@@ -43,7 +43,7 @@ function hub(email){
   if(pr.regular===''||pr.regular==null){body='<small class="bh-ask">Ask at consult'+(tier!=='first'?' · '+(tier==='vip'?'VIP':'Member')+' savings apply':'')+'</small>'}
   else if(mem!==''&&mem!=null&&+mem<+pr.regular){body='<small><s>'+price(pr.regular)+'</s> <b class="bh-mem">'+price(mem)+'</b></small>'}
   else body='<small><b>'+price(pr.regular)+'</b></small>';
-  return '<a class="bh-area'+(sug.indexOf(a.id)>=0?' sug':'')+'" href="../book/?service='+a.svc+'">'+(sug.indexOf(a.id)>=0?'<em>Suggested</em>':'')+'<b>'+esc(a.name)+'</b>'+body+'<span>Book Area →</span></a>'}).join('')+'</div></section></div>';
+  return '<button type="button" class="bh-area'+(sug.indexOf(a.id)>=0?' sug':'')+'" data-pn-area="'+esc(a.id)+'" data-pn-name="'+esc(a.name)+'" data-pn-svc="'+esc(a.svc)+'">'+(sug.indexOf(a.id)>=0?'<em>Suggested</em>':'')+'<b>'+esc(a.name)+'</b>'+body+'<span>Practitioner note →</span></button>'}).join('')+'</div></section></div>';
  // products
  var prods=T.productsFor(tier);
  h+='<div class="bh-two"><section class="pt-card bh-prod"><h2>'+IC.drop+' Recommended For You</h2>'+(prods.length?'<div class="bh-prods">'+prods.map(function(x){return '<span class="bh-p"><i>'+IC.spark+'</i>'+esc(x)+'</span>'}).join('')+'</div>':'<div class="bh-prods"><span class="bh-p"><i>'+IC.spark+'</i>Personalized picks at your next visit</span></div>')+'</section>';
@@ -69,4 +69,85 @@ function inject(){
  busy=false}
 new MutationObserver(inject).observe(R,{childList:true,subtree:true});
 inject();
+
+var PN_NOTES={
+  forehead:{
+    why:'Micro-dosed placement across the upper forehead softens horizontal expression lines while keeping your brows lifted and natural—never heavy or frozen.',
+    care:'We map your exact brow movement before starting so you keep full warmth and expression. Quick, comfortable visit with zero downtime.'
+  },
+  glabella:{
+    why:'Relaxing the frown muscles between the brows (the "11s") takes away unintentional tension and gives your whole upper face a calmer, more rested look.',
+    care:'Often paired lightly with the forehead for balanced movement. We review exact dosing and pricing with you before anything begins.'
+  },
+  crows:{
+    why:'Gentle placement along the outer corners of the eyes softens crinkles when you smile while preserving your natural, radiant expression.',
+    care:'Uses ultra-fine technique around delicate eye skin. Expect subtle softening over 5–10 days with minimal to no downtime.'
+  },
+  lipflip:{
+    why:'A tiny touch along the upper lip border lets the lip gently relax and roll outward for a softer, fuller look without adding filler volume.',
+    care:'Takes just a few minutes and is a favorite subtle add-on to regular Botox visits. We tailor dosing conservatively for natural speech and smile.'
+  },
+  masseter:{
+    why:'Relaxing an overworked jaw muscle relieves clenching tension and gradually refines a softer, more contoured lower jawline over several weeks.',
+    care:'We assess jaw symmetry and bite comfort in person first, then personalize conservative units with a follow-up check.'
+  },
+  filler:{
+    why:'Thoughtful, conservative dermal filler restores gentle structure, hydration, and harmony where volume naturally softens over time.',
+    care:'Every filler plan is unhurried and tailored to your facial proportions, with numbing comfort options and personalized aftercare.'
+  },
+  peel:{
+    why:'A medical-grade VI Peel gently lifts dull surface pigment, smooths texture, and boosts brightness between injectable visits.',
+    care:'Includes a complete take-home post-peel care kit and direct guidance from your practitioner through every day of renewal.'
+  },
+  weight:{
+    why:'A private, nurse-practitioner-guided wellness plan tailored around your health goals, steady pacing, and ongoing one-on-one check-ins.',
+    care:'Begins with a thorough private consultation to review your health history, answer every question, and build a safe, sustainable plan.'
+  }
+};
+function openPractitionerNote(email,areaId,areaName,svc){
+  var p=T.profile(email)||{};
+  var prov=(p.preferences&&p.preferences.provider==='rory')?'rory':'tam';
+  var provNm=prov==='rory'?'Rory Skopek, NP':'Tam Skopek, NP';
+  var provImg=prov==='rory'?'../assets/img/rory.jpg':'../assets/img/tam.jpg';
+  var custom=(p.areaNotes&&p.areaNotes[areaId])||'';
+  var info=PN_NOTES[areaId]||{
+    why:'Selected specifically for your facial harmony and long-term skin health goals, keeping results natural, refined, and true to you.',
+    care:'We always take time at your private appointment to walk through why this area fits your plan, answer questions, and review pricing before proceeding.'
+  };
+  var whyText=custom||info.why;
+  var old=document.getElementById('pnModal');if(old)old.remove();
+  var m=document.createElement('div');
+  m.id='pnModal';m.className='pn-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','pnTitle');
+  m.innerHTML=
+    '<div class="pn-bg" data-pn-close></div>'+
+    '<div class="pn-sheet">'+
+      '<button type="button" class="pn-x" data-pn-close aria-label="Close note">×</button>'+
+      '<div class="pn-head">'+
+        '<img src="'+provImg+'" alt="'+esc(provNm)+'" class="pn-av">'+
+        '<div><span class="pn-eyebrow">Personal Practitioner Note</span><h3 id="pnTitle">'+esc(areaName)+'</h3><small>From '+esc(provNm)+' · Monarch Astoria</small></div>'+
+      '</div>'+
+      '<div class="pn-body">'+
+        '<div class="pn-sec"><b>Why this is suggested for you</b><p>'+esc(whyText)+'</p></div>'+
+        '<div class="pn-sec pn-care"><b>Extra care &amp; what to expect</b><p>'+esc(info.care)+'</p></div>'+
+      '</div>'+
+      '<div class="pn-ft">'+
+        '<a class="btn btn-gold" href="../book/?service='+encodeURIComponent(svc||'botox')+'">Book '+esc(areaName)+' →</a>'+
+        '<button type="button" class="btn btn-ghost" data-pn-close>Close</button>'+
+      '</div>'+
+    '</div>';
+  document.body.appendChild(m);
+  document.body.classList.add('pn-open');
+  function close(){m.remove();document.body.classList.remove('pn-open');document.removeEventListener('keydown',onKey)}
+  function onKey(e){if(e.key==='Escape')close()}
+  m.addEventListener('click',function(e){if(e.target.closest('[data-pn-close]'))close()});
+  document.addEventListener('keydown',onKey);
+  var x=m.querySelector('.pn-x');if(x)x.focus();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-pn-area]');
+  if(!b)return;
+  e.preventDefault();
+  openPractitionerNote(sess(),b.getAttribute('data-pn-area'),b.getAttribute('data-pn-name'),b.getAttribute('data-pn-svc'));
+});
+
 })();
