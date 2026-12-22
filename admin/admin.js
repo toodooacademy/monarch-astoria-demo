@@ -22,6 +22,7 @@ var AP_PAGE=15,apShown=AP_PAGE,apKey='';
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ma_owner_ui'))||{})}catch(e){}
 function saveUi(){try{sessionStorage.setItem('ma_owner_ui',JSON.stringify(ui))}catch(e){}}
 var V=document.getElementById('view'),T=document.getElementById('title');
+(function(){var mb=document.getElementById('mb');if(mb)mb.onclick=function(e){e.stopPropagation();document.getElementById('side').classList.toggle('open')}})();
 var titles={appts:'Appointments',treat:'Treatments & services',hours:'Hours & availability',inq:'Client inquiries',drop:'Unfinished bookings'};
 function today(){return MA.settings.ymd(new Date())}
 function counts(){var d=load();
@@ -38,6 +39,7 @@ var R={};
 
 /* ---------- Appointments ---------- */
 function apptsFiltered(){var d=load(),t=today(),A=d.bookings.slice();
+  if(['requests','upcoming','past','all'].indexOf(ui.filter)<0)ui.filter='upcoming';
   if(ui.filter==='requests')A=A.filter(function(b){return b.status==='requested'});
   else if(ui.filter==='upcoming')A=A.filter(function(b){return b.date>=t&&b.status!=='cancelled'&&b.status!=='completed'});
   else if(ui.filter==='past')A=A.filter(function(b){return b.date<t||b.status==='completed'||b.status==='cancelled'});
@@ -374,10 +376,10 @@ function bind(){
   V.querySelectorAll('[data-dst]').forEach(function(s){s.onchange=function(){var d=load();d.dropped.forEach(function(x){if(x.id===s.dataset.dst)x.status=s.value});save(d);render()}});
 }
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){ui.tab=b.dataset.tab;document.getElementById('side').classList.remove('open');render();window.scrollTo(0,0)}});
-document.getElementById('mb').onclick=function(e){e.stopPropagation();document.getElementById('side').classList.toggle('open')};
+
 document.addEventListener('click',function(e){var s=document.getElementById('side');if(s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 window.addEventListener('storage',function(){render();var c=null;try{c=sessionStorage.getItem('ma_admin_custom')}catch(e){}if(c&&window.MA&&MA.adminShow)MA.adminShow(c)});
 window.addEventListener('ma-unlocked',function(){render()});
-render();
+try{render()}catch(e){try{console.warn('Admin initial render failed',e)}catch(x){}}
 })();

@@ -385,9 +385,9 @@ html:not(.auth-locked) #auth-gate{display:none}
 .tci-bg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(245,245,247,.9)!important}
 /* Instant taps (no double-tap-zoom wait) */
 button,a,input,select,textarea,label,.chip,.ap,.ap-rich,.cl-head,.cl-card,[role=button],.tc-mark,.acredit{touch-action:manipulation}
-/* Skip layout/paint for appointment rows and client cards that are off-screen */
-.ap-rich,.cl-card{content-visibility:auto;contain-intrinsic-size:auto 150px}
-.cl-card.open{content-visibility:visible}
 .ap-more{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0 6px}
 .ap-more .btn{min-width:170px}
 .ap-more small{font-size:.76rem}
+/* Closed overlays must never sit on top of the page catching taps */
+html:not(.auth-locked) #auth-gate{display:none!important;pointer-events:none!important}
+#vault-modal[hidden],.modal[hidden]{display:none!important;pointer-events:none!important}
