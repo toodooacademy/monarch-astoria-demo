@@ -380,6 +380,6 @@ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function
 document.addEventListener('click',function(e){var s=document.getElementById('side');if(s.classList.contains('open')&&!s.contains(e.target))s.classList.remove('open')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 window.addEventListener('storage',function(){render();var c=null;try{c=sessionStorage.getItem('ma_admin_custom')}catch(e){}if(c&&window.MA&&MA.adminShow)MA.adminShow(c)});
-window.addEventListener('ma-unlocked',function(){render()});
-try{render()}catch(e){try{console.warn('Admin initial render failed',e)}catch(x){}}
+window.addEventListener('ma-unlocked',function(){try{render()}catch(e){try{console.warn('Admin unlock render failed',e)}catch(x){}}});
+if(!document.documentElement.classList.contains('auth-locked')){try{render()}catch(e){try{console.warn('Admin initial render failed',e)}catch(x){}}}
 })();

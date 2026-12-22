@@ -500,6 +500,13 @@ var l1Step=1, l1Email='', l1Method='app';
 function initAuthGate(){
   var gate=document.getElementById('auth-gate');if(!gate)return;
   var root=document.documentElement;
+  function prefillDemo(){
+    if(!(window.MA&&MA.demo&&MA.demo.enabled))return;
+    var emEl=document.getElementById('ag-email');
+    var pwEl=document.getElementById('ag-pass');
+    if(emEl&&!emEl.value) emEl.value='tam@monarchastoria.com';
+    if(pwEl&&!pwEl.value) pwEl.value='Monarch2026!';
+  }
   function showStep(n){
     l1Step=n;
     document.getElementById('ag-step1').hidden=(n!==1);
@@ -508,13 +515,21 @@ function initAuthGate(){
     document.getElementById('ag-st2').className='ag-step '+(n===2?'on':'');
     document.getElementById('ag-err1').textContent='';
     document.getElementById('ag-err2').textContent='';
+    if(n===1){
+      prefillDemo();
+    }
     if(n===2){
       var d=document.getElementById('ag-2fa-desc');
       if(d) d.textContent=l1Method==='app'
         ?'Enter the 6-digit code from your authenticator app for '+(l1Email||'your staff account')+'.'
         :'We sent a 6-digit verification code to '+(l1Email||'your staff email')+'.';
-      var first=gate.querySelector('.ag-otp input');
-      if(first) setTimeout(function(){first.focus()},40);
+      var otpInputs=gate.querySelectorAll('.ag-otp input');
+      if(window.MA&&MA.demo&&MA.demo.enabled&&otpInputs.length===6){
+        var code='123456';
+        for(var oi=0;oi<6;oi++){if(!otpInputs[oi].value)otpInputs[oi].value=code[oi];}
+      }else if(otpInputs[0]){
+        setTimeout(function(){otpInputs[0].focus()},40);
+      }
     }
   }
   function completeSignIn(email,name,mode){
@@ -523,6 +538,7 @@ function initAuthGate(){
     syncTopBar();
     window.dispatchEvent(new Event('ma-unlocked'));
     window.dispatchEvent(new Event('resize'));
+    try{window.scrollTo(0,0)}catch(e){}
   }
   function signOut(){
     try{sessionStorage.setItem('ma_admin_demo_signed_out','1')}catch(e){}
@@ -1335,5 +1351,5 @@ try{ensureCrmSeeded(load());}catch(e){try{console.warn('ensureCrmSeeded failed',
 try{syncTopBar();}catch(e){try{console.warn('syncTopBar failed',e)}catch(x){}}
 try{startInactivityWatcher();}catch(e){try{console.warn('startInactivityWatcher failed',e)}catch(x){}}
 try{watchAppointments();}catch(e){try{console.warn('watchAppointments failed',e)}catch(x){}}
-setTimeout(function(){try{if(getL1())window.dispatchEvent(new Event('ma-unlocked'));enhanceAppointmentsView();syncTopBar();}catch(e){}},120);
+setTimeout(function(){try{if(getL1()){window.dispatchEvent(new Event('ma-unlocked'));enhanceAppointmentsView();}syncTopBar();}catch(e){}},120);
 })();

@@ -1,17 +1,17 @@
 /* Monarch Astoria Admin CRM, Two-Layer Security, Clinical Summary & Top 20 Analytics — Light Apple-Style */
 
 /* ===== Layer 1: Admin Sign-In Gate (Email + Password + 2FA) ===== */
-html.auth-locked body{overflow:hidden}
-html.auth-locked #app{visibility:hidden;pointer-events:none;user-select:none}
-html:not(.auth-locked) #auth-gate{display:none}
+html.auth-locked #app{display:none!important}
+html:not(.auth-locked) #auth-gate{display:none!important;pointer-events:none!important}
 
 #auth-gate{
-  position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  position:relative;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
   background:radial-gradient(circle at 20% 10%,#fffdf8 0%,#f7f3eb 55%,#f2ece0 100%);
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
 }
 .ag-card{
+  margin:auto 0;
   width:min(440px,100%);background:#fff;border:1px solid #e9e0d2;border-radius:28px;
   padding:32px 28px 26px;box-shadow:0 28px 70px rgba(87,76,63,.12);
   text-align:center;animation:up .35s ease both;
@@ -31,7 +31,7 @@ html:not(.auth-locked) #auth-gate{display:none}
 .ag-field label{display:block;font-size:.78rem;font-weight:700;color:var(--brown);margin-bottom:5px}
 .ag-field input{
   width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #e2d9ca;border-radius:14px;
-  font:inherit;font-size:.94rem;color:var(--ink);background:#fdfbf7;transition:border-color .18s,box-shadow .18s,background .18s;
+  font:inherit;font-size:16px;color:var(--ink);background:#fdfbf7;transition:border-color .18s,box-shadow .18s,background .18s;
 }
 .ag-field input:focus{outline:none;border-color:#c99a3d;background:#fff;box-shadow:0 0 0 3px rgba(201,154,61,.14)}
 
