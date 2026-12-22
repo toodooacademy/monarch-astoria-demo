@@ -1038,6 +1038,14 @@ function renderClientsTab(){
   return h;
 }
 
+var dbSearchTimer=null;
+// Search: swap only the client list (debounced) so the search field keeps focus while typing.
+function refreshDbList(){
+  var list=document.querySelector('#view .db-list');if(!list||currentTabName()!=='clients'){rerenderActive();return}
+  var tmp=document.createElement('div');tmp.innerHTML=renderClientsTab();
+  var nl=tmp.querySelector('.db-list');if(!nl){rerenderActive();return}
+  list.innerHTML=nl.innerHTML;bindClientsTab();
+}
 function bindClientsTab(){
   var V=document.getElementById('view');if(!V)return;
   V.querySelectorAll('[data-dbf]').forEach(function(b){
@@ -1045,8 +1053,8 @@ function bindClientsTab(){
   });
   var s=document.getElementById('dbSearch');
   if(s) s.oninput=function(){
-    dbQuery=s.value;var pos=s.selectionStart;rerenderActive();
-    var ns=document.getElementById('dbSearch');if(ns){ns.focus();try{ns.setSelectionRange(pos,pos)}catch(e){}}
+    dbQuery=s.value;clearTimeout(dbSearchTimer);
+    dbSearchTimer=setTimeout(refreshDbList,140);
   };
   V.querySelectorAll('[data-cl-toggle]').forEach(function(el){
     el.onclick=function(){

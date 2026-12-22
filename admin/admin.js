@@ -18,6 +18,7 @@ function label(s){return {noshow:'No-show',requested:'New request',confirmed:'Co
 function sortA(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1}
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 var ui={tab:'appts',filter:'upcoming',prov:'all',q:''};
+var AP_PAGE=15,apShown=AP_PAGE,apKey='';
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('ma_owner_ui'))||{})}catch(e){}
 function saveUi(){try{sessionStorage.setItem('ma_owner_ui',JSON.stringify(ui))}catch(e){}}
 var V=document.getElementById('view'),T=document.getElementById('title');
@@ -53,7 +54,14 @@ R.appts=function(){var d=load(),t=today(),B=d.bookings;
   h+='<div class="panel"><div class="toolbar"><div class="chips">'+[['requests','New requests'],['upcoming','Upcoming'],['past','Past'],['all','All']].map(function(f){return '<button class="chip'+(ui.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
     '<div class="tb-r"><select class="ss" id="provF" aria-label="Provider"><option value="all">All providers</option><option value="tam"'+(ui.prov==='tam'?' selected':'')+'>Tam Skopek</option><option value="rory"'+(ui.prov==='rory'?' selected':'')+'>Rory Skopek</option></select><input class="search" id="q" type="search" placeholder="Search clients" value="'+esc(ui.q)+'"></div></div>';
   var A=apptsFiltered();
-  h+='<div class="list">'+(A.map(apRow).join('')||'<div class="empty">'+(B.length?'No appointments in this view.':'No appointments yet. Bookings made on the website appear here.')+'</div>')+'</div></div>';
+  // Past / All can hold 50+ visits: render the first 15 and reveal more on demand so mobile stays snappy.
+  var key=ui.filter+'|'+ui.prov+'|'+ui.q;if(key!==apKey){apKey=key;apShown=AP_PAGE}
+  var paged=(ui.filter==='past'||ui.filter==='all')&&A.length>AP_PAGE;
+  var shown=paged?A.slice(0,apShown):A;
+  h+='<div class="list">'+(shown.map(apRow).join('')||'<div class="empty">'+(B.length?'No appointments in this view.':'No appointments yet. Bookings made on the website appear here.')+'</div>')+'</div>';
+  if(paged&&A.length>shown.length)h+='<div class="ap-more"><button type="button" class="btn sm" data-apmore>Show '+Math.min(AP_PAGE,A.length-shown.length)+' more</button><small class="mut">Showing '+shown.length+' of '+A.length+'</small></div>';
+  else if(paged)h+='<div class="ap-more"><small class="mut">Showing all '+A.length+'</small></div>';
+  h+='</div>';
   return h};
 function apRow(b){return '<div class="ap" data-ap="'+esc(b.id)+'"><div class="tm">'+fmtT(b.time)+'<small>'+fmtD(b.date)+'</small></div><div class="av">'+esc(initials(b.name))+'</div>'+
   '<div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+provName(b.provider)+(b.pref==='any'?' (first available)':'')+'</small></div>'+
@@ -325,10 +333,19 @@ bind=function(){_bind();
   V.querySelectorAll('[data-rsched]').forEach(function(b){b.onclick=function(){openSchedule(b.dataset.rsched)}});
 };
 
+var qTimer=null;
+// Search: re-render only the results list (debounced) so the search box keeps focus and the keyboard never flickers.
+function refreshApptList(){if(ui.tab!=='appts')return;var list=V.querySelector('.list');if(!list){render();return}
+  var tmp=document.createElement('div');tmp.innerHTML=R.appts();
+  list.innerHTML=tmp.querySelector('.list').innerHTML;
+  var om=V.querySelector('.ap-more'),nm=tmp.querySelector('.ap-more');
+  if(om)om.remove();if(nm)list.insertAdjacentHTML('afterend',nm.outerHTML);
+  bind();if(window.MACRM&&MACRM.enhanceAppointments)MACRM.enhanceAppointments()}
 function bind(){
-  V.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){ui.filter=b.dataset.f;render()}});
+  V.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){ui.filter=b.dataset.f;clearTimeout(qTimer);render()}});
   var pf=document.getElementById('provF');if(pf)pf.onchange=function(){ui.prov=pf.value;render()};
-  var q=document.getElementById('q');if(q)q.oninput=function(){ui.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+  var q=document.getElementById('q');if(q)q.oninput=function(){ui.q=q.value;clearTimeout(qTimer);qTimer=setTimeout(refreshApptList,140)};
+  var mb2=V.querySelector('[data-apmore]');if(mb2)mb2.onclick=function(){apShown+=AP_PAGE;var y=window.scrollY;render();window.scrollTo(0,y)};
   V.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(e){e.stopPropagation();setStatus(b.dataset.id,b.dataset.st);toast(label(b.dataset.st));render()}});
   V.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(e){e.stopPropagation();openAppt(b.dataset.open)}});
   V.querySelectorAll('.ap').forEach(function(r){r.onclick=function(){openAppt(r.dataset.ap)}});

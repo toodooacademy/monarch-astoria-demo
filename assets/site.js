@@ -2,7 +2,16 @@
   var KEY='ma_demo_v1';
   function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
   // Repair malformed saved data (e.g. older visits that stored the wrong shape) so pages never render blank.
-  function load(){var d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}
+  // Performance: reuse the parsed store while the saved JSON is unchanged, so renders that read
+  // data per row (52+ bookings) don't re-parse and re-repair ~44 KB of JSON hundreds of times.
+  // Callers share the cached object (every caller treats load() as read, then writes through MA.save).
+  // The cache is keyed on the raw stored string, so any write to this key refreshes it on the next read.
+  var _raw, _parsed, _has=false;
+  function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){raw=null}
+    if(_has&&raw===_raw)return _parsed;
+    var d=parseStore(raw);
+    _raw=raw;_parsed=d;_has=true;return d}
+  function parseStore(raw){var d;try{d=JSON.parse(raw)}catch(e){d=null}
     if(!isObj(d))d={};
     ['bookings','leads','dropped','visits','capLeads','promoClaims','reviewClaims','reminderLog'].forEach(function(k){
       if(d[k]==null)return;
@@ -12,7 +21,7 @@
     if(isObj(d.profiles))Object.keys(d.profiles).forEach(function(k){if(!isObj(d.profiles[k]))delete d.profiles[k]});
     if(isObj(d.crmClients))Object.keys(d.crmClients).forEach(function(k){if(!isObj(d.crmClients[k]))delete d.crmClients[k]});
     return d}
-  function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+  function save(d){try{var s=JSON.stringify(d);localStorage.setItem(KEY,s);_raw=s;_parsed=d;_has=true}catch(e){_has=false}}
   window.MA={load:load,save:save,KEY:KEY};
   // visit log handled once, with source attribution, in client.js
   // menu
