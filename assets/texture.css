@@ -1,13 +1,14 @@
-/* Elegant warm limewash / fine-plaster background texture in Monarch Astoria's warm cream & stone palette. */
+/* Elegant boutique fine-line & subtle warm limewash background pattern */
 body {
-  background-color: #f4efe7;
-  background-image: url("./img/limewash-bg.jpg");
-  background-repeat: repeat;
-  background-size: 640px 640px;
-  background-attachment: scroll;
+  background-color: #f8f5ef;
+  background-image:
+    url("./img/boutique-lines.svg"),
+    url("./img/limewash-bg.jpg");
+  background-repeat: repeat, repeat;
+  background-size: 380px 380px, 640px 640px;
+  background-attachment: scroll, scroll;
 }
 
-/* Let the limewash plaster wall flow continuously across sections, with soft translucent section tints */
 main > section,
 footer.ftr {
   position: relative;
@@ -24,10 +25,10 @@ main > section:not(.tint):not(.bx-est):not(.bx-trust) {
 main > section.tint,
 main > section.bx-est,
 main > section.bx-trust {
-  background-color: rgba(235, 226, 212, 0.36) !important;
+  background-color: rgba(244, 238, 229, 0.34) !important;
 }
 
-/* Keep cards crisp white & elevated above the limewash texture */
+/* Crisp elevated white cards over the fine-line boutique background */
 .card,
 .tcard,
 .rcard,
@@ -37,12 +38,12 @@ main > section.bx-trust {
 .bx-np-card,
 .bx-rev-card,
 .bx-pillar {
-  background-color: rgba(255, 255, 255, 0.94);
+  background-color: rgba(255, 255, 255, 0.96);
   box-shadow: 0 2px 14px rgba(58, 46, 30, 0.045);
 }
 
 @media (max-width: 720px) {
   body {
-    background-size: 420px 420px;
+    background-size: 290px 290px, 420px 420px;
   }
 }

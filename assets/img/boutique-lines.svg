@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420" fill="none">
+  <!-- Soft warm ivory base tint is handled by CSS; crisp delicate champagne-gold architectural & organic silk lines -->
+  <g stroke="#b8965a" stroke-opacity="0.22" stroke-width="0.9">
+    <!-- Seamless flowing luxury contour waves (tile perfectly at 0 and 420) -->
+    <path d="M0 70 C105 20, 315 120, 420 70"/>
+    <path d="M0 84 C105 34, 315 134, 420 84" stroke-opacity="0.13"/>
+    <path d="M0 210 C110 265, 310 155, 420 210"/>
+    <path d="M0 224 C110 279, 310 169, 420 224" stroke-opacity="0.13"/>
+    <path d="M0 350 C105 300, 315 400, 420 350"/>
+    <path d="M0 364 C105 314, 315 414, 420 364" stroke-opacity="0.13"/>
+  </g>
+  <!-- Delicate boutique arch & diamond filigree accents -->
+  <g stroke="#a68449" stroke-opacity="0.17" stroke-width="0.85">
+    <!-- Center subtle double-arch medallion -->
+    <path d="M165 210 C165 155, 255 155, 255 210 C255 265, 165 265, 165 210 Z"/>
+    <path d="M180 210 C180 172, 240 172, 240 210 C240 248, 180 248, 180 210 Z" stroke-opacity="0.12"/>
+    <!-- Subtle Monarch-inspired wing curve motif -->
+    <path d="M210 192 C198 178, 184 188, 192 204 C196 212, 206 212, 210 210 C214 212, 224 212, 228 204 C236 188, 222 178, 210 192 Z" stroke-opacity="0.19"/>
+    <path d="M210 210 C202 214, 194 224, 202 230 C206 233, 210 226, 210 220 C210 226, 214 233, 218 230 C226 224, 218 214, 210 210 Z" stroke-opacity="0.15"/>
+    <!-- Corner half-arches that complete seamlessly across tiles -->
+    <path d="M0 45 C30 45, 45 30, 45 0"/>
+    <path d="M420 45 C390 45, 375 30, 375 0"/>
+    <path d="M0 375 C30 375, 45 390, 45 420"/>
+    <path d="M420 375 C390 375, 375 390, 375 420"/>
+    <!-- Fine diagonal hairline lattice accents -->
+    <circle cx="210" cy="70" r="3" fill="#b8965a" fill-opacity="0.18" stroke="none"/>
+    <circle cx="210" cy="350" r="3" fill="#b8965a" fill-opacity="0.18" stroke="none"/>
+    <circle cx="70" cy="210" r="2.2" fill="#b8965a" fill-opacity="0.16" stroke="none"/>
+    <circle cx="350" cy="210" r="2.2" fill="#b8965a" fill-opacity="0.16" stroke="none"/>
+  </g>
+</svg>
