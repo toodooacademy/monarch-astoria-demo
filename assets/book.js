@@ -88,10 +88,10 @@ function slotsFor(day){var out=[],now=new Date(),bk=booked();
   return out}
 function openDays(){var out=[],d=new Date();d.setHours(0,0,0,0);for(var i=0;i<90&&out.length<24;i++){var x=new Date(d);x.setDate(d.getDate()+i);if(isOpen(x)&&slotsFor(ymd(x)).some(function(s){return s.ok}))out.push(x)}return out}
 function mask(c){if(c.indexOf('@')>0){var p=c.split('@');return p[0].slice(0,2)+'•••@'+p[1]}var dg=c.replace(/\D/g,'');return '•••-•••-'+dg.slice(-4)}
-function track(){try{var d=MA.load();d.dropped=d.dropped||[];var i=-1;d.dropped.forEach(function(x,j){if(x.id===draftId)i=j});
+function track(){try{grab()}catch(e){}try{var d=MA.load();d.dropped=d.dropped||[];var i=-1;d.dropped.forEach(function(x,j){if(x.id===draftId)i=j});
   if(st.confirmed||(st.step===1&&!st.services.length&&!st.name)){if(i>=0){d.dropped.splice(i,1);MA.save(d)}return}
-  var c=st.email||st.phone;var rec={id:draftId,t:Date.now(),step:st.step,stepName:['','Your details','Date & time','Deposit','Confirmation'][st.step],service:st.service,services:svcIds(),serviceLabel:svcJoin(),provider:st.provider,date:st.date,time:st.time,name:st.name?st.name.split(' ')[0]:'',contact:c?mask(c):'',status:'open',src:'Website booking'};
-  if(i>=0)d.dropped[i]=rec;else d.dropped.unshift(rec);MA.save(d)}catch(e){}}
+  var c=st.email||st.phone;var rec={id:draftId,t:Date.now(),step:st.step,stepName:['','Your details','Date & time','Deposit','Confirmation'][st.step],service:st.service,services:svcIds(),serviceLabel:svcJoin(),provider:st.provider,date:st.date,time:st.time,name:st.name?st.name.split(' ')[0]:'',contact:c?mask(c):'',status:'open',src:'Website booking',fullName:st.name||'',phone:st.phone||'',email:st.email||'',note:st.note||''};
+  if(i>=0){rec.status=d.dropped[i].status||'open';d.dropped[i]=rec}else d.dropped.unshift(rec);MA.save(d)}catch(e){}}
 function go(n){st.step=n;render();window.scrollTo({top:0,behavior:'smooth'})}
 function head(h,sub){return '<div class="eyebrow">Book a visit</div><h1 class="bk-h">'+h+'</h1>'+(sub?'<p class="bk-sub">'+sub+'</p>':'')}
 function money(v){return X.money(v)||'$0'}

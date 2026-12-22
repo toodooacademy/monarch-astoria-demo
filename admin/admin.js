@@ -103,16 +103,18 @@ modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
 
 /* ---------- Treatments ---------- */
 var editSvc=null;
+function priceUnitLabel(s){var p=String(s.price||'').trim(),u=String(s.unit||'').trim();if(!p&&!u)return 'Consultation-based';if(p&&u)return p+' / '+u.replace(/^per\s+/i,'');return p||u}
 R.treat=function(){var S=services();
   var h='<div class="panel"><h2>Treatments shown on your website and in booking</h2><div class="svc-list">'+S.map(function(s){
     if(editSvc===s.id)return '<div class="svc-edit" data-sid="'+esc(s.id)+'"><div class="fgrid"><label>Name<input data-k="name" value="'+esc(s.name)+'"></label><label>Short label<input data-k="sub" value="'+esc(s.sub||'')+'"></label></div>'+
+      '<div class="fgrid pu-grid"><label>Price<input data-k="price" value="'+esc(s.price||'')+'" placeholder="e.g. $14 or Consultation"></label><label>Unit<input data-k="unit" value="'+esc(s.unit||'')+'" placeholder="e.g. per unit, per syringe, per session"></label></div>'+
       '<label class="fl">Note shown in booking (optional)<input data-k="note" value="'+esc(s.note||'')+'"></label>'+
       '<div class="macts"><button class="btn gold sm" data-ssave="'+esc(s.id)+'">Save</button><button class="btn sm" data-scancel="1">Cancel</button>'+(s.custom?'<button class="btn sm danger" data-sdel="'+esc(s.id)+'">Remove</button>':'')+'</div></div>';
-    return '<div class="svc-row'+(s.on===false?' off':'')+'"><div class="bd"><b>'+esc(s.name)+'</b><small>'+esc(s.sub||'')+(s.note?' · '+esc(s.note):'')+'</small></div>'+
+    return '<div class="svc-row'+(s.on===false?' off':'')+'"><div class="bd"><b>'+esc(s.name)+'</b><small>'+esc(s.sub||'')+(s.note?' · '+esc(s.note):'')+'</small><span class="svc-price'+((s.price||s.unit)?'':' blank')+'">'+esc(priceUnitLabel(s))+'</span></div>'+
       '<label class="sw"><input type="checkbox" data-stoggle="'+esc(s.id)+'"'+(s.on===false?'':' checked')+'><span></span><em>'+(s.on===false?'Hidden':'Visible')+'</em></label>'+
       '<button class="btn sm" data-sedit="'+esc(s.id)+'">Edit</button></div>'}).join('')+'</div></div>';
-  h+='<div class="panel"><h2>Add a treatment</h2><div class="fgrid"><label>Name<input id="nName" placeholder="Treatment name"></label><label>Short label<input id="nSub" placeholder="e.g. Skin treatment"></label></div><label class="fl">Note shown in booking (optional)<input id="nNote"></label><div class="macts"><button class="btn gold sm" id="nAdd">Add treatment</button></div></div>';
-  h+='<p class="mut small">Pricing stays consultation-based and is not shown on the website.</p>';
+  h+='<div class="panel"><h2>Add a treatment</h2><div class="fgrid"><label>Name<input id="nName" placeholder="Treatment name"></label><label>Short label<input id="nSub" placeholder="e.g. Skin treatment"></label></div><div class="fgrid pu-grid"><label>Price<input id="nPrice" placeholder="e.g. $14 or Consultation"></label><label>Unit<input id="nUnit" placeholder="e.g. per unit, per syringe, per session"></label></div><label class="fl">Note shown in booking (optional)<input id="nNote"></label><div class="macts"><button class="btn gold sm" id="nAdd">Add treatment</button></div></div>';
+  h+='<p class="mut small">Price and unit are optional — add them to show on each treatment here in Admin. Leave them blank to keep a treatment consultation-based.</p>';
   return h};
 function saveServices(S){var d=load();d.settings=d.settings||{};d.settings.services=S;save(d)}
 
@@ -137,9 +139,48 @@ R.inq=function(){var L=load().leads.filter(function(l){return l.src!=='Online bo
   return h};
 
 /* ---------- Unfinished bookings ---------- */
+var dropOpen={};
+function dropVal(v){return (v!=null&&String(v).trim()!=='')?'<span>'+esc(v)+'</span>':'<span class="dl-none">Not entered yet</span>'}
+function dropDetails(x){
+  var nm=x.fullName||x.name||'';
+  var ph=x.phone||'', em=x.email||'';
+  if(!ph&&!em&&x.contact&&String(x.contact).indexOf('\u2022')<0){if(String(x.contact).indexOf('@')>0)em=x.contact;else ph=x.contact}
+  var maskedNote=(!ph&&!em&&x.contact)?'<div class="dl-mask">Contact saved as '+esc(x.contact)+' (partially hidden for this earlier visit)</div>':'';
+  var when=(x.date?fmtD(x.date):'')+(x.date&&x.time?' · ':'')+(x.time?fmtT(x.time):'');
+  var exact=x.t?new Date(x.t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  var tel=String(ph).replace(/[^\d+]/g,'');
+  var acts='';
+  if(tel)acts+='<a class="btn sm" href="tel:'+esc(tel)+'">Call</a><a class="btn sm" href="sms:'+esc(tel)+'">Text</a>';
+  if(em)acts+='<a class="btn sm" href="mailto:'+esc(em)+'">Email</a>';
+  if(x.status!=='followed')acts+='<button type="button" class="btn sm gold" data-dfollow="'+esc(x.id)+'">Mark followed up</button>';
+  acts+='<button type="button" class="btn sm dl-rm" data-drm="'+esc(x.id)+'">Remove</button>';
+  return '<div class="dl-panel" data-dpanel="'+esc(x.id)+'">'+
+    '<div class="dl-grid">'+
+      '<div class="dl-it"><small>Treatment(s)</small>'+((svcLabel(x)&&svcLabel(x)!=='—')?'<span>'+esc(svcLabel(x))+'</span>':'<span class="dl-none">Not picked yet</span>')+'</div>'+
+      '<div class="dl-it"><small>Provider</small>'+(x.provider?'<span>'+esc(provName(x.provider))+'</span>':'<span class="dl-none">Not picked yet</span>')+'</div>'+
+      '<div class="dl-it"><small>Preferred date &amp; time</small>'+(when?'<span>'+esc(when)+'</span>':'<span class="dl-none">Not picked yet</span>')+'</div>'+
+      '<div class="dl-it"><small>Drop-off step</small><span>Stopped at '+esc(x.stepName||'—')+'</span></div>'+
+      '<div class="dl-it dl-wide"><small>When they left</small><span>'+esc(exact)+(x.t?' <em class="dl-ago">· '+esc(ago(x.t))+'</em>':'')+'</span></div>'+
+    '</div>'+
+    '<div class="dl-contact"><div class="dl-h">Contact info entered</div>'+
+      '<div class="dl-grid">'+
+        '<div class="dl-it"><small>Name</small>'+dropVal(nm)+'</div>'+
+        '<div class="dl-it"><small>Phone</small>'+dropVal(ph)+'</div>'+
+        '<div class="dl-it dl-wide"><small>Email</small>'+dropVal(em)+'</div>'+
+        '<div class="dl-it dl-wide"><small>Notes</small>'+dropVal(x.note)+'</div>'+
+      '</div>'+maskedNote+
+    '</div>'+
+    '<div class="dl-acts">'+acts+'</div>'+
+  '</div>';
+}
 R.drop=function(){var X=load().dropped;
-  return '<div class="panel"><h2>Clients who started booking but didn’t finish</h2><div class="list">'+(X.map(function(x){return '<div class="it"><div class="av">↺</div><div class="bd"><b>'+(x.name?esc(x.name):'Visitor')+'</b><small>'+esc(svcLabel(x))+' · stopped at '+esc(x.stepName)+' · '+ago(x.t)+(x.contact?' · '+esc(x.contact):'')+'</small></div>'+
-    '<span class="st '+esc(x.status)+'">'+label(x.status)+'</span><select class="ss" data-dst="'+esc(x.id)+'">'+[['open','Open'],['followed','Followed up'],['recovered','Recovered'],['lost','Closed']].map(function(s){return '<option value="'+s[0]+'"'+(x.status===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="empty">No unfinished bookings.</div>')+'</div></div>'};
+  return '<div class="panel"><h2>Clients who started booking but didn’t finish</h2><div class="list dl-list">'+(X.map(function(x){
+    var open=!!dropOpen[x.id];
+    return '<div class="dl-card'+(open?' open':'')+'" data-dcard="'+esc(x.id)+'">'+
+    '<div class="it dl-row" data-dtoggle="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'"><div class="av">↺</div><div class="bd"><b>'+esc(x.fullName||x.name||'Visitor')+'</b><small>'+esc(svcLabel(x))+' · stopped at '+esc(x.stepName)+' · '+ago(x.t)+(x.contact?' · '+esc(x.contact):'')+'</small></div>'+
+    '<select class="ss" data-dst="'+esc(x.id)+'" aria-label="Follow-up status">'+[['open','Open'],['followed','Followed up'],['recovered','Recovered'],['lost','Closed']].map(function(s){return '<option value="'+s[0]+'"'+(x.status===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'+
+    '<span class="dl-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span></div>'+
+    (open?dropDetails(x):'')+'</div>'}).join('')||'<div class="empty">No unfinished bookings.</div>')+'</div></div>'};
 
 
 /* ================= Kevin's additions: promotions, memberships, payments, client forms, reminders ================= */
@@ -270,7 +311,7 @@ R.remind=function(){var Rm=X.get('reminders'),t=today(),d=load();
    '<div class="macts"><button class="btn gold sm" id="rmSave">Save reminder settings</button></div></div>';
   var up=d.bookings.filter(function(b){return b.date>=t&&b.status!=='cancelled'}).sort(sortA);
   var pend=up.filter(function(b){var p=profByBooking(b);return X.formsDone(p)<X.formsTotal(p)});
-  h+='<div class="panel mail-prev"><div class="mail-prev-h"><h2>Preview branded emails</h2></div><div class="mail-prev-b">'+[['booking','Booking confirmation'],['promo','Promo · first visit'],['promo&audience=returning','Promo · welcome back'],['signup','Portal welcome'],['reminder','Form reminder']].map(function(x){return '<a class="btn sm" target="_blank" rel="noopener" href="https://monarch-astoria-mail.toodoo-stories-app.workers.dev/preview?type='+x[0]+'">'+x[1]+'</a>'}).join('')+'</div></div>';
+  h+='<div class="panel mail-prev mail-view"><div class="mail-prev-h mp-head"><h2><svg class="mp-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview branded emails</h2><span class="mp-badge">Preview · Tap to view</span></div><p class="mp-cap">Tap any template below to preview how clients see it</p><div class="mail-prev-b">'+[['booking','Booking confirmation'],['promo','Promo · first visit'],['promo&audience=returning','Promo · welcome back'],['signup','Portal welcome'],['reminder','Form reminder']].map(function(x){return '<a class="btn sm mp-btn" target="_blank" rel="noopener" href="https://monarch-astoria-mail.toodoo-stories-app.workers.dev/preview?type='+x[0]+'"><svg class="mp-eye sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>'+x[1]+'</span></a>'}).join('')+'</div></div>';
   h+='<div class="panel"><h2>Upcoming visits &amp; form status</h2>'+(pend.length>1?'<div class="macts" style="margin:-4px 0 12px"><button class="btn sm gold" data-rall data-ids="'+esc(pend.map(function(b){return b.id}).join(','))+'">Send reminders to all pending ('+pend.length+')</button></div>':'')+'<div class="list">'+(up.map(function(b){var p=profByBooking(b),fd=X.formsDone(p);var log=(d.reminderLog||[]).filter(function(r){return r.booking===b.id});
     return '<div class="cf"><div class="tm2"><b>'+fmtD(b.date)+'</b><small>'+fmtT(b.time)+'</small></div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+provName(b.provider)+'</small>'+(log.length?'<small>Last reminder: '+(log[0].scheduledFor?'scheduled for '+esc(log[0].scheduledFor):(log[0].delivery==='emailed'?'emailed':'sent'))+' · '+ago(log[0].t)+'</small>':'')+'</div>'+
     '<span class="st '+revCls(profByBooking(b))+'">'+revLabel(profByBooking(b))+'</span>'+
@@ -358,7 +399,7 @@ function bind(){
   V.querySelectorAll('[data-sdel]').forEach(function(b){b.onclick=function(){if(!confirm('Remove this treatment?'))return;saveServices(services().filter(function(s){return s.id!==b.dataset.sdel}));editSvc=null;toast('Treatment removed');render()}});
   V.querySelectorAll('[data-stoggle]').forEach(function(c){c.onchange=function(){var S=services();S.forEach(function(s){if(s.id===c.dataset.stoggle)s.on=c.checked});saveServices(S);toast(c.checked?'Visible on website':'Hidden from website');render()}});
   var na=document.getElementById('nAdd');if(na)na.onclick=function(){var n=document.getElementById('nName').value.trim();if(!n){toast('Add a name');return}var S=services();
-    S.push({id:'c'+Date.now().toString(36),name:n,sub:document.getElementById('nSub').value.trim(),note:document.getElementById('nNote').value.trim(),ic:'sparkle',custom:true,on:true});saveServices(S);toast('Treatment added');render()};
+    S.push({id:'c'+Date.now().toString(36),name:n,sub:document.getElementById('nSub').value.trim(),note:document.getElementById('nNote').value.trim(),price:document.getElementById('nPrice').value.trim(),unit:document.getElementById('nUnit').value.trim(),ic:'sparkle',custom:true,on:true});saveServices(S);toast('Treatment added');render()};
   // hours
   var hs=document.getElementById('hSave');if(hs)hs.onclick=function(){var d=load();d.settings=d.settings||{};var H=MA.settings.hours();
     V.querySelectorAll('[data-day]').forEach(function(c){H.days[+c.dataset.day]=c.checked});
@@ -374,6 +415,15 @@ function bind(){
   V.querySelectorAll('[data-lst]').forEach(function(s){s.onchange=function(){var d=load();d.leads.forEach(function(l){if(l.id===s.dataset.lst)l.status=s.value});save(d);toast('Updated');render()}});
   V.querySelectorAll('[data-lnote]').forEach(function(i){i.onchange=function(){var d=load();d.leads.forEach(function(l){if(l.id===i.dataset.lnote)l.note=i.value});save(d);toast('Note saved')}});
   V.querySelectorAll('[data-dst]').forEach(function(s){s.onchange=function(){var d=load();d.dropped.forEach(function(x){if(x.id===s.dataset.dst)x.status=s.value});save(d);render()}});
+  V.querySelectorAll('[data-dst]').forEach(function(s){s.onclick=function(e){e.stopPropagation()};s.onmousedown=function(e){e.stopPropagation()}});
+  V.querySelectorAll('[data-dtoggle]').forEach(function(r){
+    var tg=function(){var k=r.dataset.dtoggle;if(dropOpen[k])delete dropOpen[k];else dropOpen[k]=true;var y=window.scrollY;render();window.scrollTo(0,y)};
+    r.onclick=function(e){if(e.target.closest&&e.target.closest('select'))return;tg()};
+    r.onkeydown=function(e){if(e.target!==r)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+  });
+  V.querySelectorAll('[data-dfollow]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var d=load();d.dropped.forEach(function(x){if(x.id===btn.dataset.dfollow)x.status='followed'});save(d);toast('Marked followed up');render()}});
+  V.querySelectorAll('[data-drm]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();if(!confirm('Remove this unfinished booking?'))return;var d=load();d.dropped=d.dropped.filter(function(x){return x.id!==btn.dataset.drm});save(d);delete dropOpen[btn.dataset.drm];toast('Removed');render()}});
+  V.querySelectorAll('.dl-panel a').forEach(function(a){a.onclick=function(e){e.stopPropagation()}});
 }
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){ui.tab=b.dataset.tab;document.getElementById('side').classList.remove('open');render();window.scrollTo(0,0)}});
 

@@ -821,7 +821,8 @@ function openApptSummary(apptId){
   });
 }
 
-/* ===== Enhance Existing Appointments List with Status Icons & Checkmarks ===== */
+var apOpen={};
+/* ===== Enhance Existing Appointments List: essentials-first collapsible cards ===== */
 function enhanceAppointmentsView(){
   if(currentTabName()!=='appts') return;
   var d=ensureCrmSeeded(load());
@@ -838,34 +839,70 @@ function enhanceAppointmentsView(){
     var prof=(d.profiles||{})[norm(b.email)]||{email:b.email,forms:{}};
     var sum=buildClinicalSummary(prof,b);
     row.dataset.crmEnhanced='1';
-    row.className='ap-rich';
+    var isOpen=!!apOpen[id];
+    var flags=[
+      [sum.flags.deposit,SI.dep,'$50 Deposit','Deposit Paid'],
+      [sum.flags.med,SI.med,'Med History','Medical History Form'],
+      [sum.flags.consent,SI.con,'Consents','Treatment Consent Forms'],
+      [sum.flags.photo,SI.pho,'Photo','Photo & Privacy Release'],
+      [sum.flags.policy,SI.pol,'Policy','HIPAA & Financial Policy'],
+      [sum.flags.profile,SI.pro,'Profile','Registration Profile'],
+      [sum.flags.reminder,SI.rem,'Reminder','Reminder Sent']
+    ];
+    var ready=flags.filter(function(f){return f[0]}).length, pend=flags.length-ready;
+    var t12=(window.MA&&MA.settings)?MA.settings.t12(b.time):b.time;
+    var dShort=fmtDateShort(b.date).replace(/,\s*\d{4}$/,'');
+    var stLbl=String(b.status||'').replace(/^./,function(c){return c.toUpperCase()});
+    row.className='ap-rich ap-card'+(isOpen?' open':'');
+    row.setAttribute('role','button');
+    row.setAttribute('tabindex','0');
+    row.setAttribute('aria-expanded',isOpen?'true':'false');
     row.innerHTML=
-      '<div class="ap-top">'+
-        '<div class="tm">'+esc((window.MA&&MA.settings)?MA.settings.t12(b.time):b.time)+'<small>'+esc(fmtDateShort(b.date))+'</small></div>'+
+      '<div class="apc-meta">'+
+        '<span class="apc-when">'+esc(t12)+' <i>·</i> '+esc(dShort)+'</span>'+
+        '<span class="st '+esc(b.status)+'">'+esc(stLbl)+'</span>'+
+      '</div>'+
+      '<div class="apc-who">'+
         '<div class="av">'+esc(initials(b.name))+'</div>'+
         '<div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+esc(provName(b.provider))+'</small></div>'+
-        '<div class="ap-r">'+
-          (sum.alerts.length?'<span class="si-pill alert" title="'+esc(sum.alerts.join('; '))+'">! '+sum.alerts.length+' Clinical Flag'+(sum.alerts.length>1?'s':'')+'</span>':'<span class="si-pill done">Clear ✓</span>')+
-          '<span class="st '+esc(b.status)+'">'+esc(b.status)+'</span>'+
+      '</div>'+
+      '<div class="apc-foot">'+
+        '<div class="apc-ready">'+
+          (sum.alerts.length?'<span class="si-pill alert" title="'+esc(sum.alerts.join('; '))+'">! '+sum.alerts.length+' Flag'+(sum.alerts.length>1?'s':'')+'</span>':'<span class="si-pill done">Clear ✓</span>')+
+          '<span class="apc-count'+(pend?' pend':'')+'">'+(pend?pend+' pending':ready+'/'+flags.length+' ready')+'</span>'+
+        '</div>'+
+        '<div class="apc-acts">'+
+          '<span class="apc-toggle" data-ap-toggle aria-hidden="true"><span class="apc-tl"></span><svg class="apc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span>'+
           '<button type="button" class="btn sm gold" data-crm-open="'+esc(b.id)+'">Summary</button>'+
         '</div>'+
       '</div>'+
-      '<div class="ap-icons">'+
-        statusPill(sum.flags.deposit,SI.dep,'$50 Deposit','Deposit Paid')+
-        statusPill(sum.flags.med,SI.med,'Med History','Medical History Form')+
-        statusPill(sum.flags.consent,SI.con,'Consents','Treatment Consent Forms')+
-        statusPill(sum.flags.photo,SI.pho,'Photo','Photo & Privacy Release')+
-        statusPill(sum.flags.policy,SI.pol,'Policy','HIPAA & Financial Policy')+
-        statusPill(sum.flags.profile,SI.pro,'Profile','Registration Profile')+
-        statusPill(sum.flags.reminder,SI.rem,'Reminder','Reminder Sent')+
-      '</div>';
+      '<div class="ap-details"><div class="ap-details-in"><div class="ap-details-pad">'+
+        '<div class="apc-grid">'+flags.map(function(f){return statusPill(f[0],f[1],f[2],f[3])}).join('')+'</div>'+
+        '<dl class="apc-info">'+
+          (b.phone?'<dt>Phone</dt><dd>'+esc(b.phone)+'</dd>':'')+
+          (b.email?'<dt>Email</dt><dd>'+esc(b.email)+'</dd>':'')+
+          (b.note?'<dt>Note</dt><dd>'+esc(b.note)+'</dd>':'')+
+        '</dl>'+
+      '</div></div></div>';
+    var toggle=function(){
+      var open=!row.classList.contains('open');
+      if(open)apOpen[id]=true;else delete apOpen[id];
+      row.classList.toggle('open',open);
+      row.setAttribute('aria-expanded',open?'true':'false');
+    };
     row.onclick=function(e){
       e.stopPropagation();
-      openApptSummary(id);
+      var t=e.target;
+      if(t.closest&&t.closest('[data-crm-open]')){openApptSummary(id);return}
+      if(t.closest&&t.closest('.ap-details'))return;
+      toggle();
+    };
+    row.onkeydown=function(e){
+      if(e.target!==row)return;
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}
     };
   });
 }
-
 /* ===== Skincare Goals & Upsell Glimpse (from Client Portal goal pills) ===== */
 var GOAL_UPSELL={
   'Soften forehead & 11s':'Botox',
@@ -989,24 +1026,23 @@ function renderClientsTab(){
   h+='<div class="db-list">'+(filtered.map(function(c){
     var isOpen=!!expandedClients[c.key]&&isVaultUnlocked();
     var tierLbl=c.tier==='vip'?'VIP':c.tier==='second'?'2nd Visit':'1st Visit';
+    var tierShort=c.tier==='vip'?'VIP':c.tier==='second'?'Loyal':'New';
     var fBadge=c.summary.allDone
       ?'<span class="si-pill done">✓ '+c.summary.doneCount+'/'+c.summary.totalCount+'</span>'
       :'<span class="si-pill pend">'+c.summary.doneCount+'/'+c.summary.totalCount+' forms</span>';
 
     var row='<div class="cl-card '+(isOpen?'open':'')+'" id="cl-'+esc(c.key.replace(/[^a-z0-9]/g,'_'))+'">'+
-      '<div class="cl-head" data-cl-toggle="'+esc(c.key)+'">'+
-        '<div class="av">'+esc(initials(c.name))+'</div>'+
-        '<div class="cl-main"><b>'+esc(c.name)+'</b><small>'+esc(c.fav)+' · '+esc(c.email)+'</small></div>'+
-        '<div class="cl-cols">'+
-          '<span class="cl-tier '+esc(c.tier)+'">'+tierLbl+'</span>'+
-          (c.level?'<span class="cl-level">'+esc(c.level)+'</span>':'')+
-          (goalTagsOf(c.profile).length?'<span class="gi-mini" title="Skincare goals tapped in Client Portal">'+goalTagsOf(c.profile).map(function(t){return '<i>'+esc(t)+'</i>'}).join('')+'</span>':'')+
-          '<span class="cl-ss">★ '+c.ssProgress+'/10</span>'+
-          '<div class="cl-stat"><b>'+c.visitCount+'</b><small>Visits</small></div>'+
-          '<div class="cl-stat spend"><b>'+fmtMoney(c.totalSpent)+'</b><small>Total Spent</small></div>'+
-          fBadge+
-          '<div class="cl-stat"><b>'+esc(fmtDateShort(c.lastVisit))+'</b><small>Last Visit</small></div>'+
-          '<span class="cl-chev">▾</span>'+
+      '<div class="cl-head" data-cl-toggle="'+esc(c.key)+'" role="button" tabindex="0" aria-expanded="'+(isOpen?'true':'false')+'">'+
+        '<div class="clh-top">'+
+          '<div class="av">'+esc(initials(c.name))+'</div>'+
+          '<div class="cl-main"><b>'+esc(c.name)+'</b><small>'+esc(c.fav)+(c.lastVisit?' · <span class="nw">Last visit '+esc(fmtDateShort(c.lastVisit).replace(/,\s*\d{4}$/,''))+'</span>':'')+'</small></div>'+
+          '<span class="cl-tier '+esc(c.tier)+'">'+tierShort+'</span>'+
+          '<span class="cl-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span>'+
+        '</div>'+
+        '<div class="clh-metrics">'+
+          '<div class="clm"><b>'+c.visitCount+'</b><small>Visits</small></div>'+
+          '<div class="clm spend"><b>'+fmtMoney(c.totalSpent)+'</b><small>Total Spent</small></div>'+
+          '<div class="clm forms">'+(c.summary.allDone?'<b class="ok">✓ '+c.summary.doneCount+'/'+c.summary.totalCount+'</b>':'<b class="pend">'+c.summary.doneCount+'/'+c.summary.totalCount+'</b>')+'<small>Forms</small></div>'+
         '</div>'+
       '</div>';
 
@@ -1032,6 +1068,15 @@ function renderClientsTab(){
       }).join('')||'<div class="mut small">No interactions logged yet.</div>';
 
       row+='<div class="cl-body">'+
+        '<div class="cl-extra">'+
+          '<div class="clx-row">'+
+            '<span class="cl-tier '+esc(c.tier)+'">'+tierLbl+'</span>'+
+            (c.level?'<span class="cl-level">'+esc(c.level)+'</span>':'')+
+            '<span class="cl-ss">★ '+c.ssProgress+'/10</span>'+
+          '</div>'+
+          '<div class="clx-contact"><a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>'+(c.lastVisit?'<span>Last visit '+esc(fmtDateShort(c.lastVisit))+'</span>':'')+'</div>'+
+          (goalTagsOf(c.profile).length?'<div class="gi-mini" title="Skincare goals tapped in Client Portal">'+goalTagsOf(c.profile).map(function(t){return '<i>'+esc(t)+'</i>'}).join('')+'</div>':'')+
+        '</div>'+
         '<div class="cl-grid2">'+
           '<div class="cl-sec"><h4>Client Info &amp; Medical Profile <span class="sec-pill ok">Vault Unlocked</span></h4>'+
             alertStrip+
