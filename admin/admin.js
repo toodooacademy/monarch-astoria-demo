@@ -27,7 +27,12 @@ function counts(){var d=load();
   document.getElementById('cAppt').textContent=d.bookings.filter(function(b){return b.status==='requested'}).length||'';
   document.getElementById('cInq').textContent=d.leads.filter(function(l){return l.status==='new'&&l.src!=='Online booking'}).length||'';
   document.getElementById('cDrop').textContent=d.dropped.filter(function(x){return x.status==='open'}).length||''}
-function render(){T.textContent=titles[ui.tab];document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===ui.tab)});counts();V.innerHTML=R[ui.tab]();bind();saveUi()}
+function render(){if(!ui||typeof ui!=='object'||Array.isArray(ui))ui={tab:'appts',filter:'upcoming',prov:'all',q:''};if(typeof R[ui.tab]!=='function')ui.tab='appts';T.textContent=titles[ui.tab]||'Appointments';document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===ui.tab)});try{counts()}catch(e){}
+  try{V.innerHTML=R[ui.tab]();bind()}
+  catch(e){try{console.warn('Admin view recovered',e)}catch(x){}
+    if(ui.tab!=='appts'){ui.tab='appts';try{T.textContent='Appointments';V.innerHTML=R.appts();bind();saveUi();return}catch(e2){}}
+    if(!V.innerHTML)V.innerHTML='<div class="panel"><h2>Appointments</h2><p class="mut">This view could not be loaded. Please refresh the page.</p></div>'}
+  saveUi()}
 var R={};
 
 /* ---------- Appointments ---------- */

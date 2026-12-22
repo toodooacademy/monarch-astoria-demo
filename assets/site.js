@@ -1,6 +1,17 @@
 (function(){
   var KEY='ma_demo_v1';
-  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+  function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+  // Repair malformed saved data (e.g. older visits that stored the wrong shape) so pages never render blank.
+  function load(){var d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}
+    if(!isObj(d))d={};
+    ['bookings','leads','dropped','visits','capLeads','promoClaims','reviewClaims','reminderLog'].forEach(function(k){
+      if(d[k]==null)return;
+      if(!Array.isArray(d[k]))d[k]=isObj(d[k])?Object.keys(d[k]).map(function(x){return d[k][x]}):[];
+      d[k]=d[k].filter(isObj)});
+    ['profiles','crmClients','settings'].forEach(function(k){if(d[k]!=null&&!isObj(d[k]))d[k]={}});
+    if(isObj(d.profiles))Object.keys(d.profiles).forEach(function(k){if(!isObj(d.profiles[k]))delete d.profiles[k]});
+    if(isObj(d.crmClients))Object.keys(d.crmClients).forEach(function(k){if(!isObj(d.crmClients[k]))delete d.crmClients[k]});
+    return d}
   function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
   window.MA={load:load,save:save,KEY:KEY};
   // visit log handled once, with source attribution, in client.js

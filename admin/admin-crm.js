@@ -708,7 +708,7 @@ function openApptSummary(apptId){
         '<div class="cs-grid">'+
           '<div class="cs-item"><span>Medical History &amp; Meds</span><p>'+esc(sum.meds)+(sum.conditions&&sum.conditions!=='None reported'?' · '+esc(sum.conditions):'')+'</p></div>'+
           '<div class="cs-item"><span>Prior Aesthetic Treatments</span><p>'+esc(sum.prior)+'</p></div>'+
-          '<div class="cs-item"><span>Client Goals</span><p>'+esc(sum.goals)+'</p></div>'+
+          '<div class="cs-item cs-goals"><span>Client Goals</span>'+goalsInsightHtml(prof,sum,true)+'</div>'+
           '<div class="cs-item"><span>Photo &amp; Privacy Release</span><p>'+esc(sum.photoStatus)+'</p></div>'+
         '</div>'+
         '<div class="cs-forms">'+formsHtml+'</div>'+
@@ -824,6 +824,90 @@ function enhanceAppointmentsView(){
   });
 }
 
+/* ===== Skincare Goals & Upsell Glimpse (from Client Portal goal pills) ===== */
+var GOAL_UPSELL={
+  'Soften forehead & 11s':'Botox',
+  'Brighten tone & texture':'VI Peel',
+  'Subtle lip fullness':'Lip Flip / Dermal Filler',
+  'Jawline / clenching relief':'Masseter Botox',
+  "Smooth crow's feet":'Botox',
+  'Under-eye & cheek refresh':'Dermal Filler',
+  'Healthy glow & collagen':'VI Peel / Skincare',
+  'Weight & wellness support':'Weight Management'
+};
+function goalTagsOf(prof){var t=prof&&prof.goalTags;return Array.isArray(t)?t.filter(Boolean):[]}
+function personalNoteOf(prof,sum){
+  if(prof&&typeof prof.goals==='string'&&prof.goals.trim())return prof.goals.trim();
+  return (sum&&sum.goals)||'';
+}
+function upsellList(tags){var out=[];tags.forEach(function(t){var u=GOAL_UPSELL[t]||GOAL_UPSELL[String(t).replace(/\u2019/g,"'")];if(!u)return;u.split(' / ').forEach(function(){});if(out.indexOf(u)<0)out.push(u)});return out}
+function goalsInsightHtml(prof,sum,compact){
+  var tags=goalTagsOf(prof),note=personalNoteOf(prof,sum),ups=upsellList(tags);
+  var h='<div class="gi'+(compact?' gi-compact':'')+'">'+
+    '<div class="gi-lbl">Skincare goals <small>tapped in Client Portal</small></div>'+
+    (tags.length?'<div class="gi-pills">'+tags.map(function(t){return '<span class="gi-pill">'+esc(t)+'</span>'}).join('')+'</div>':'<div class="gi-none">No goal pills tapped yet</div>')+
+    (note?'<div class="gi-note"><span>Personal notes</span><p>'+esc(note)+'</p></div>':'');
+  if(ups.length){
+    h+='<div class="gi-up"><div class="gi-up-h"><span class="gi-spark" aria-hidden="true">✦</span> Upsell glimpse</div><div class="gi-ups">'+
+      tags.map(function(t){var u=GOAL_UPSELL[t]||GOAL_UPSELL[String(t).replace(/\u2019/g,"'")];return u?'<span class="gi-map"><em>'+esc(t)+'</em><i aria-hidden="true">→</i><b>'+esc(u)+'</b></span>':''}).join('')+
+      '</div></div>';
+  }
+  return h+'</div>';
+}
+
+/* ===== VIP Membership Criteria (Admin-editable, read by Client Portal VIP popup) ===== */
+var VIP_KEY='ma_vip_criteria_v1';
+var VIP_DEFAULT={minPerYear:4,benefits:['Member pricing on treatments','Priority booking on Mondays, Fridays & 4th Saturdays','Complimentary seasonal skin check-ins','Birthday month refresh perk'],note:'VIP status is kept with regular private appointments across the year.'};
+function getVipCriteria(){
+  var c={};try{c=JSON.parse(localStorage.getItem(VIP_KEY)||'{}')||{}}catch(e){c={}}
+  var min=parseInt(c.minPerYear,10);if(!(min>=1))min=VIP_DEFAULT.minPerYear;
+  var ben=Array.isArray(c.benefits)?c.benefits:String(c.benefits||'').split('\n');ben=ben.map(function(x){return String(x).trim()}).filter(Boolean);
+  if(!ben.length)ben=VIP_DEFAULT.benefits.slice();
+  return {minPerYear:min,benefits:ben,note:(c.note!=null?String(c.note):VIP_DEFAULT.note),savedAt:c.savedAt||null};
+}
+function vipAnnualCount(c){
+  var cut=new Date();cut.setFullYear(cut.getFullYear()-1);
+  var cy=cut.getFullYear()+'-'+('0'+(cut.getMonth()+1)).slice(-2)+'-'+('0'+cut.getDate()).slice(-2),t=todayYmd();
+  return (c.bookings||[]).filter(function(b){return b.status!=='cancelled'&&b.status!=='noshow'&&b.date&&b.date<=t&&b.date>=cy}).length;
+}
+function renderVipCriteriaCard(){
+  var c=getVipCriteria();
+  return '<div class="panel vipc" id="vipCriteria"><div class="vipc-head"><div><span class="vipc-eyebrow">♛ VIP / Memberships</span><h2>VIP Membership Criteria</h2>'+
+    '<p class="mut small">Shown to clients in the Client Portal VIP membership popup. Changes appear there right away.</p></div>'+
+    '<span class="vipc-prev" id="vipcPrev">Minimum '+c.minPerYear+' treatment'+(c.minPerYear===1?'':'s')+' per year</span></div>'+
+    '<form class="vipc-form" id="vipcForm">'+
+      '<label class="fl vipc-min">Minimum treatments per year<input type="number" id="vipcMin" min="1" max="52" step="1" value="'+c.minPerYear+'"></label>'+
+      '<label class="fl">VIP benefits (one per line)<textarea id="vipcBen" rows="4">'+esc(c.benefits.join('\n'))+'</textarea></label>'+
+      '<label class="fl">Qualification note<textarea id="vipcNote" rows="2">'+esc(c.note)+'</textarea></label>'+
+      '<div class="macts"><button type="submit" class="btn gold sm" id="vipcSave">Save VIP Criteria</button><button type="button" class="btn sm" id="vipcReset">Reset to defaults</button><span class="vipc-ok" id="vipcOk">Saved ✓</span></div>'+
+    '</form></div>';
+}
+function bindVipCriteriaCard(){
+  var f=document.getElementById('vipcForm');if(!f||f.dataset.bound)return;f.dataset.bound='1';
+  function flash(){var ok=document.getElementById('vipcOk');if(ok){ok.classList.add('show');setTimeout(function(){ok.classList.remove('show')},2200)}}
+  function fill(){var c=getVipCriteria();document.getElementById('vipcMin').value=c.minPerYear;document.getElementById('vipcBen').value=c.benefits.join('\n');document.getElementById('vipcNote').value=c.note;
+    document.getElementById('vipcPrev').textContent='Minimum '+c.minPerYear+' treatment'+(c.minPerYear===1?'':'s')+' per year'}
+  f.onsubmit=function(e){
+    e.preventDefault();
+    var min=parseInt(document.getElementById('vipcMin').value,10);if(!(min>=1))min=VIP_DEFAULT.minPerYear;
+    var ben=document.getElementById('vipcBen').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+    if(!ben.length)ben=VIP_DEFAULT.benefits.slice();
+    var note=document.getElementById('vipcNote').value.trim();
+    try{localStorage.setItem(VIP_KEY,JSON.stringify({minPerYear:min,benefits:ben,note:note,savedAt:Date.now()}))}catch(err){}
+    fill();flash();toast('VIP criteria saved ✓');
+  };
+  document.getElementById('vipcReset').onclick=function(){
+    try{localStorage.removeItem(VIP_KEY)}catch(err){}
+    fill();flash();toast('VIP criteria reset to defaults');
+  };
+}
+function ensureVipCriteriaCard(){
+  if(currentTabName()!=='member')return;
+  var V=document.getElementById('view');if(!V||document.getElementById('vipCriteria'))return;
+  V.insertAdjacentHTML('afterbegin',renderVipCriteriaCard());
+  bindVipCriteriaCard();
+}
+
 /* ===== Master Client Database View ===== */
 var dbFilter='all', dbQuery='', expandedClients={};
 function renderClientsTab(){
@@ -874,6 +958,7 @@ function renderClientsTab(){
         '<div class="cl-cols">'+
           '<span class="cl-tier '+esc(c.tier)+'">'+tierLbl+'</span>'+
           (c.level?'<span class="cl-level">'+esc(c.level)+'</span>':'')+
+          (goalTagsOf(c.profile).length?'<span class="gi-mini" title="Skincare goals tapped in Client Portal">'+goalTagsOf(c.profile).map(function(t){return '<i>'+esc(t)+'</i>'}).join('')+'</span>':'')+
           '<span class="cl-ss">★ '+c.ssProgress+'/10</span>'+
           '<div class="cl-stat"><b>'+c.visitCount+'</b><small>Visits</small></div>'+
           '<div class="cl-stat spend"><b>'+fmtMoney(c.totalSpent)+'</b><small>Total Spent</small></div>'+
@@ -912,7 +997,7 @@ function renderClientsTab(){
               '<dt>Date of Birth</dt><dd>'+maskFieldHtml(c.email,'dob',maskDob(c.dob),fmtDateShort(c.dob),'Date of Birth')+'</dd>'+
               '<dt>Phone</dt><dd>'+maskFieldHtml(c.email,'phone',maskPhone(c.phone),c.phone,'Phone number')+'</dd>'+
               '<dt>Medical Details</dt><dd>'+maskFieldHtml(c.email,'med','Protected medical notes (click Reveal)','Meds: '+c.summary.meds+' | Prior: '+c.summary.prior,'Medical details')+'</dd>'+
-              '<dt>Client Goals</dt><dd>'+esc(c.summary.goals)+'</dd>'+
+              '<dt>Client Goals</dt><dd>'+goalsInsightHtml(c.profile,c.summary)+'<div class="gi-annual">Annual treatments: <b>'+vipAnnualCount(c)+'</b> · VIP minimum <b>'+getVipCriteria().minPerYear+'</b> per year '+(vipAnnualCount(c)>=getVipCriteria().minPerYear?'<span class="gi-met">✓ Met</span>':'<span class="gi-below">Below minimum</span>')+'</div></dd>'+
               '<dt>Photo Release</dt><dd>'+esc(c.summary.photoStatus)+'</dd>'+
             '</dl>'+
           '</div>'+
@@ -1213,8 +1298,11 @@ function watchAppointments(){
   var mo=new MutationObserver(function(){
     if(currentTabName()==='appts') enhanceAppointmentsView();
     if(currentTabName()==='seo') bindTop20Links();
+    ensureVipCriteriaCard();
   });
   mo.observe(V,{childList:true});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tabs button'))setTimeout(ensureVipCriteriaCard,60)});
+  setTimeout(ensureVipCriteriaCard,200);
 }
 
 /* ===== Public API ===== */

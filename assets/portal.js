@@ -243,6 +243,33 @@ function savePdf(id){var f=X.formById(id)||{title:id},v=visitInfo();
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   a.download='Monarch-Astoria-'+slug((FSHORT[id]||[f.title])[0])+'-'+(slug(v.name)||'Client')+'.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
 
+/* ---------- Skincare goal pills & VIP membership criteria ---------- */
+var GOAL_PILLS=['Soften forehead & 11s','Brighten tone & texture','Subtle lip fullness','Jawline / clenching relief','Smooth crow\'s feet','Under-eye & cheek refresh','Healthy glow & collagen','Weight & wellness support'];
+var VIP_KEY='ma_vip_criteria_v1';
+var VIP_DEFAULT={minPerYear:4,benefits:['Member pricing on treatments','Priority booking on Mondays, Fridays & 4th Saturdays','Complimentary seasonal skin check-ins','Birthday month refresh perk'],note:'VIP status is kept with regular private appointments across the year.'};
+function vipCriteria(){var c={};try{c=JSON.parse(localStorage.getItem(VIP_KEY)||'{}')||{}}catch(e){c={}}
+  var min=parseInt(c.minPerYear,10);if(!(min>=1))min=VIP_DEFAULT.minPerYear;
+  var ben=Array.isArray(c.benefits)?c.benefits:String(c.benefits||'').split('\n');ben=ben.map(function(x){return String(x).trim()}).filter(Boolean);
+  if(!ben.length)ben=VIP_DEFAULT.benefits.slice();
+  return {minPerYear:min,benefits:ben,note:(c.note!=null?String(c.note):VIP_DEFAULT.note)}}
+function annualTreatments(em){var cut=new Date();cut.setFullYear(cut.getFullYear()-1);var cy=MA.settings.ymd(cut),t=today();
+  return bookingsFor(em).filter(function(b){return b.status!=='cancelled'&&b.status!=='noshow'&&b.date&&b.date<=t&&b.date>=cy}).length}
+var vipOpen=false, vipReturnFocus=null;
+function vipModalHtml(p){
+  var c=vipCriteria(),n=annualTreatments(email),isVip=!!p.vip;
+  var pct=Math.min(100,Math.round(n/c.minPerYear*100)),met=n>=c.minPerYear,left=c.minPerYear-n;
+  var status=met?(isVip?'VIP status maintained for the year':'VIP criteria met'):left+' more '+(left===1?'treatment':'treatments')+' to '+(isVip?'maintain':'reach')+' VIP';
+  return '<div class="vipm-modal" id="vipModal" role="dialog" aria-modal="true" aria-labelledby="vipmTitle"><div class="vipm-bg" data-vipm-close></div>'+
+    '<div class="vipm-sheet"><button type="button" class="vipm-x" data-vipm-close aria-label="Close VIP benefits">×</button>'+
+    '<div class="vipm-head"><span class="vipm-ic">'+PI.crown+'</span><div><span class="vipm-eyebrow">Monarch Astoria VIP</span><h2 id="vipmTitle">VIP membership</h2><small>'+(isVip?'Your VIP benefits &amp; how to maintain them':'Benefits &amp; how VIP works')+'</small></div></div>'+
+    '<div class="vipm-sec"><b>VIP benefits</b><ul class="vipm-list">'+c.benefits.map(function(x){return '<li><span aria-hidden="true">✓</span>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
+    '<div class="vipm-sec vipm-keep"><b>How to maintain VIP status</b><p class="vipm-req">Minimum '+c.minPerYear+' treatment'+(c.minPerYear===1?'':'s')+' per year</p>'+
+    (c.note?'<p class="vipm-note">'+esc(c.note)+'</p>':'')+
+    '<div class="vipm-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+c.minPerYear+'" aria-valuenow="'+Math.min(n,c.minPerYear)+'" aria-label="Annual treatments"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="vipm-count'+(met?' ok':'')+'"><b>'+n+' of '+c.minPerYear+'</b> annual treatment'+(c.minPerYear===1?'':'s')+' · '+esc(status)+'</p></div>'+
+    '<div class="vipm-ft"><a class="btn btn-gold" href="../book/">Book your next appointment →</a><button type="button" class="btn btn-ghost" data-vipm-close>Close</button></div></div></div>'}
+function closeVipModal(){vipOpen=false;var m=document.getElementById('vipModal');if(m)m.remove();document.body.classList.remove('vipm-open');if(vipReturnFocus){try{vipReturnFocus.focus({preventScroll:true})}catch(e){}vipReturnFocus=null}}
+
 /* ---------- portal ---------- */
 function render(){
   if(!email){auth();return}
@@ -298,24 +325,34 @@ function render(){
   h+='<form class="pt-card" id="pf"><h2>Your profile</h2><div class="row2"><div class="field"><label>Full name</label><input name="name" value="'+esc(p.name||'')+'" autocomplete="name"></div><div class="field"><label>Phone</label><input name="phone" value="'+esc(p.phone||'')+'" autocomplete="tel"></div></div>'+
     '<div class="row2"><div class="field"><label>Email</label><input value="'+esc(email)+'" disabled></div><div class="field"><label>Date of birth</label><input name="dob" type="date" value="'+esc(p.dob||'')+'"></div></div>'+
     '<div class="row2"><div class="field"><label>Emergency contact name</label><input name="emergencyName" value="'+esc(p.emergencyName||'')+'"></div><div class="field"><label>Emergency contact phone</label><input name="emergencyPhone" type="tel" value="'+esc(p.emergencyPhone||'')+'"></div></div>'+
-    '<div class="field"><label>Skincare goals</label><textarea name="goals" placeholder="What would you like to achieve?">'+esc(p.goals||'')+'</textarea></div>'+
+    '<div class="field goal-field"><label id="goalLbl">Skincare goals</label><div class="goal-pills" role="group" aria-labelledby="goalLbl">'+GOAL_PILLS.map(function(g){var on=Array.isArray(p.goalTags)&&p.goalTags.indexOf(g)>=0;return '<button type="button" class="goal-pill'+(on?' on':'')+'" data-goal="'+esc(g)+'" aria-pressed="'+on+'">'+(on?'<span class="gp-ck" aria-hidden="true">✓</span>':'')+esc(g)+'</button>'}).join('')+'</div>'+
+      '<label class="goal-notes-lbl" for="pfGoals">Personal notes</label><textarea name="goals" id="pfGoals" placeholder="Anything else you would like us to know?">'+esc(p.goals||'')+'</textarea></div>'+
     (M.length?'<div class="vip-opt"><label class="chk"><input type="checkbox" name="vip"'+(p.vip?' checked':'')+'> <span><b>VIP membership</b><small>Member pricing and perks</small></span></label>'+(M.length>1?'<select name="tier">'+M.map(function(m){return '<option value="'+esc(m.id)+'"'+(p.tier===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select>':'')+'</div>':'')+
     '<button class="btn btn-gold" type="submit">Save profile</button> <span class="saved" id="pfOk">Saved</span></form>';
   if(M.length){h+='<div class="pt-card"><h2>VIP membership</h2><div class="vip-grid">'+M.map(function(m){var joined=p.vip&&(!p.tier||p.tier===m.id||M.length===1);
-    return '<div class="vip-card'+(joined?' joined':'')+'"><div><b>'+esc(m.name)+'</b>'+(m.price!==''&&m.price!=null?'<small>'+esc(X.money(m.price))+' / month</small>':'<small>Ask us about membership</small>')+'</div>'+(m.discount!==''&&m.discount!=null?'<span class="vip-disc">'+esc(m.discount)+'% member savings on treatments</span>':'')+
+    return '<div class="vip-card vip-click'+(joined?' joined':'')+'" data-vip-open role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+esc(m.name)+' — view full benefits & how to maintain"><div><b>'+esc(m.name)+'</b>'+(m.price!==''&&m.price!=null?'<small>'+esc(X.money(m.price))+' / month</small>':'<small>Ask us about membership</small>')+'</div>'+(m.discount!==''&&m.discount!=null?'<span class="vip-disc">'+esc(m.discount)+'% member savings on treatments</span>':'')+
     '<div class="vs-pills vip-pills"><span>'+PI.crown+'Member Pricing</span>'+String(m.perks||'').split('\n').filter(Boolean).filter(function(x){return !/member pricing/i.test(x)}).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'+
-    (joined?'<span class="vip-joined">'+(p.memberStatus==='active'?'VIP member':'Interest noted')+'</span>':'<button class="btn btn-ghost btn-sm" data-join="'+esc(m.id)+'">I’m interested</button>')+'</div>'}).join('')+'</div></div>'}
+    (joined?'<span class="vip-joined">'+(p.memberStatus==='active'?'VIP member':'Interest noted')+'</span>':'<button class="btn btn-ghost btn-sm" data-join="'+esc(m.id)+'">I’m interested</button>')+'<span class="vip-more">View full benefits &amp; how to maintain →</span></div>'}).join('')+'</div></div>'}
   // modal
   var mid=openForm||viewForm;
   if(mid){var mf=X.formById(mid),ms=p.forms&&p.forms[mid],isView=!!viewForm&&ms&&ms.done;
     h+='<div class="fm-modal" id="fmModal" role="dialog" aria-modal="true"><div class="fm-card"><div class="fm-head"><span class="ft-ic">'+(PI[(FSHORT[mid]||['','clip'])[1]]||PI.clip)+'</span><h2>'+esc(mf?mf.title:'')+'</h2><button type="button" class="fm-x" data-fclose aria-label="Close">×</button></div>'+
       (isView?viewBody(mid,ms)+'<div class="fb-acts"><button class="btn btn-ghost btn-sm" type="button" data-form="'+mid+'">Update</button></div>':formBody(mid,ms||{},p))+'</div></div>'}
+  var oldVm=document.getElementById('vipModal');if(oldVm)oldVm.remove();
+  if(vipOpen){h+=vipModalHtml(p);document.body.classList.add('vipm-open')}else document.body.classList.remove('vipm-open');
   R.innerHTML=h;bind(p);
+  if(vipOpen){var vx=document.querySelector('#vipModal .vipm-x');if(vx)try{vx.focus({preventScroll:true})}catch(e){}}
 }
 function bind(p){
-  document.getElementById('ptOut').onclick=function(){email='';pending='';tab='signin';try{sessionStorage.removeItem(SESS)}catch(e){}render();window.scrollTo(0,0)};
+  document.getElementById('ptOut').onclick=function(){vipOpen=false;email='';pending='';tab='signin';try{sessionStorage.removeItem(SESS)}catch(e){}render();window.scrollTo(0,0)};
+  R.querySelectorAll('.goal-pill').forEach(function(b){b.onclick=function(){var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);var ck=b.querySelector('.gp-ck');if(on&&!ck)b.insertAdjacentHTML('afterbegin','<span class="gp-ck" aria-hidden="true">✓</span>');if(!on&&ck)ck.remove()}});
+  R.querySelectorAll('[data-vip-open]').forEach(function(cd){
+    cd.onclick=function(e){if(e.target.closest('[data-join]'))return;vipReturnFocus=cd;vipOpen=true;render()};
+    cd.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!e.target.closest('[data-join]')){e.preventDefault();vipReturnFocus=cd;vipOpen=true;render()}}});
+  var vm=document.getElementById('vipModal');
+  if(vm)vm.addEventListener('click',function(e){if(e.target.closest('[data-vipm-close]'))closeVipModal()});
   var pf=document.getElementById('pf');
-  pf.onsubmit=function(e){e.preventDefault();var o={name:pf.name.value.trim(),phone:pf.phone.value.trim(),dob:pf.dob.value,emergencyName:pf.emergencyName.value.trim(),emergencyPhone:pf.emergencyPhone.value.trim(),goals:pf.goals.value.trim()};
+  pf.onsubmit=function(e){e.preventDefault();var o={name:pf.name.value.trim(),phone:pf.phone.value.trim(),dob:pf.dob.value,emergencyName:pf.emergencyName.value.trim(),emergencyPhone:pf.emergencyPhone.value.trim(),goals:pf.goals.value.trim(),goalTags:[].slice.call(pf.querySelectorAll('.goal-pill.on')).map(function(b){return b.dataset.goal}),goalTagsSaved:true};
     if(pf.vip){o.vip=pf.vip.checked;if(pf.tier)o.tier=pf.tier.value;else if(o.vip&&!p.tier){var M=X.memberships();o.tier=M.length?M[0].id:''}if(o.vip&&!p.memberStatus)o.memberStatus='interested'}
     var np=X.saveProfile(email,o);if(X.profilePct(np)>=100&&!np.extraUnlocked)X.saveProfile(email,{extraUnlocked:true,complete:true});
     render();var ok=document.getElementById('pfOk');if(ok)ok.classList.add('show')};
@@ -348,4 +385,6 @@ function bind(p){
   var np2=X.profile(email);if(np2&&X.profilePct(np2)>=100&&!np2.extraUnlocked)X.saveProfile(email,{extraUnlocked:true,complete:true});
 }
 render();
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&vipOpen)closeVipModal()});
+window.addEventListener('storage',function(e){if(e.key===VIP_KEY&&vipOpen&&email)render()});
 })();

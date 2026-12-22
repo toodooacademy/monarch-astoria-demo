@@ -290,3 +290,11 @@ html, body, button, a, input, select, textarea, label, [role="button"], .ma-est-
   .ftr .wrap>div:nth-child(3){grid-column:1/-1}
   .ftr img.logo{width:96px;margin-bottom:6px}
 }
+
+/* Mobile footer: centered logo, crisp side padding, no clipped columns */
+@media(max-width:759px){
+  .ftr .wrap{padding-left:20px;padding-right:20px;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ftr .wrap>div{min-width:0;overflow-wrap:anywhere}
+  .ftr .wrap>div:nth-child(1){text-align:center}
+  .ftr img.logo{display:block;margin:0 auto 8px}
+}

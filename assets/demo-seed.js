@@ -24,41 +24,41 @@ function apptDay(n,dir){var d=new Date();d.setHours(12,0,0,0);var c=0;while(c<n)
 var CLIENTS=[
  {n:1,name:'Isla Moreau',email:'isla.moreau@example.com',phone:'(619) 555-0211',dob:'1996-03-14',level:'New / First Visit',tier:'first',vip:false,
   fav:'Consultation',past:[],upcoming:{in:1,time:'09:30',svc:['botox'],prov:'tam',status:'confirmed',note:'First consultation — natural, subtle result; happy to start with a conversation.'},
-  goals:'Learn whether a light, natural refresh is right for me',prior:'None — first aesthetic appointment',allergies:'None',notes:'New client. Private consultation booked; allow unhurried time for questions.'},
+  goalTags:["Soften forehead & 11s"],goals:'Learn whether a light, natural refresh is right for me',prior:'None — first aesthetic appointment',allergies:'None',notes:'New client. Private consultation booked; allow unhurried time for questions.'},
  {n:2,name:'June Calloway',email:'june.calloway@example.com',phone:'(858) 555-0212',dob:'1992-07-02',level:'New / First Visit',tier:'first',vip:false,
   fav:'Botox / Dysport',past:[{ago:3,svc:['botox'],tx:'First Botox — forehead & glabella',prov:'tam',amt:480}],
-  goals:'Soften forehead lines while keeping natural expression',prior:'None before first Botox appointment',allergies:'None',notes:'Completed her first Botox appointment; 2-week check-in offered.'},
+  goalTags:["Soften forehead & 11s"],goals:'Soften forehead lines while keeping natural expression',prior:'None before first Botox appointment',allergies:'None',notes:'Completed her first Botox appointment; 2-week check-in offered.'},
  {n:3,name:'Sienna Brooks',email:'sienna.brooks@example.com',phone:'(619) 555-0213',dob:'1989-11-19',level:'Returning',tier:'second',vip:false,
   fav:'Botox / Dysport',past:[{ago:16,svc:['botox'],tx:'First Botox — upper face',prov:'tam',amt:520},{ago:4,svc:['botox'],tx:'Botox touch-up — crow’s feet',prov:'tam',amt:560}],
-  goals:'Keep a soft, rested look',prior:'Upper face Botox',allergies:'None',notes:'Returning for her second appointment; prefers Tam.'},
+  goalTags:["Smooth crow's feet","Soften forehead & 11s"],goals:'Keep a soft, rested look',prior:'Upper face Botox',allergies:'None',notes:'Returning for her second appointment; prefers Tam.'},
  {n:4,name:'Clara Whitfield',email:'clara.whitfield@example.com',phone:'(858) 555-0214',dob:'1985-01-27',level:'Returning',tier:'vip',vip:false,
   fav:'VI Peel',past:[{ago:24,svc:['peel'],tx:'VI Peel Purify',prov:'rory',amt:450},{ago:14,svc:['peel'],tx:'VI Peel Advanced',prov:'rory',amt:550},{ago:5,svc:['botox','peel'],tx:'VI Peel + light Botox',prov:'rory',amt:980}],
-  goals:'Brighten and even skin tone',prior:'Two VI Peels',allergies:'None',notes:'Three appointments in; enjoys a calm morning time.'},
+  goalTags:["Brighten tone & texture","Healthy glow & collagen"],goals:'Brighten and even skin tone',prior:'Two VI Peels',allergies:'None',notes:'Three appointments in; enjoys a calm morning time.'},
  {n:5,name:'Noelle Hart',email:'noelle.hart@example.com',phone:'(619) 555-0215',dob:'1981-05-08',level:'Regular',tier:'vip',vip:false,
   fav:'Dermal Filler',past:[{ago:40,svc:['filler'],tx:'Lip filler consultation & treatment',prov:'tam',amt:850},{ago:28,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:640},{ago:16,svc:['filler'],tx:'Lip filler touch-up',prov:'tam',amt:650},{ago:6,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:640}],
-  goals:'Soft, balanced lips and smooth upper face',prior:'Lip filler and Botox',allergies:'None',notes:'Regular client; books her next appointment before leaving.'},
+  goalTags:["Subtle lip fullness","Soften forehead & 11s"],goals:'Soft, balanced lips and smooth upper face',prior:'Lip filler and Botox',allergies:'None',notes:'Regular client; books her next appointment before leaving.'},
  {n:6,name:'Elise Navarro',email:'elise.navarro@example.com',phone:'(858) 555-0216',dob:'1979-09-23',level:'Regular',tier:'vip',vip:false,
   fav:'VI Peel + Botox',past:[{ago:48,svc:['peel'],tx:'VI Peel starter & skincare plan',prov:'rory',amt:520},{ago:36,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:680},{ago:26,svc:['peel'],tx:'VI Peel Advanced',prov:'rory',amt:550},{ago:15,svc:['skin'],tx:'Prescriptive skincare review',prov:'rory',amt:240},{ago:4,svc:['botox','peel'],tx:'Botox + VI Peel',prov:'tam',amt:1120}],
-  goals:'Clear, glowing skin with a refreshed upper face',prior:'VI Peel series and Botox',allergies:'None',notes:'Active skincare and peel plan alongside Botox.'},
+  goalTags:["Healthy glow & collagen","Brighten tone & texture"],goals:'Clear, glowing skin with a refreshed upper face',prior:'VI Peel series and Botox',allergies:'None',notes:'Active skincare and peel plan alongside Botox.'},
  {n:7,name:'Margot Ellison',email:'margot.ellison@example.com',phone:'(619) 555-0217',dob:'1976-12-11',level:'Loyal Regular',tier:'vip',vip:true,
   fav:'Botox + Dermal Filler',past:[{ago:60,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:700},{ago:48,svc:['filler'],tx:'Cheek filler',prov:'tam',amt:1250},{ago:36,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:700},{ago:26,svc:['peel'],tx:'VI Peel',prov:'rory',amt:550},{ago:15,svc:['filler'],tx:'Lip & cheek touch-up',prov:'tam',amt:1100},{ago:5,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:700}],
-  goals:'Maintain a natural, refreshed look',prior:'Botox, cheek filler, VI Peel',allergies:'None',notes:'VIP member; loyal regular.'},
+  goalTags:["Under-eye & cheek refresh","Smooth crow's feet"],goals:'Maintain a natural, refreshed look',prior:'Botox, cheek filler, VI Peel',allergies:'None',notes:'VIP member; loyal regular.'},
  {n:8,name:'Elena Vance',email:'elena.vance@example.com',phone:'(858) 555-0218',dob:'1983-04-16',level:'Loyal Regular',tier:'vip',vip:true,
   fav:'Botox + VI Peel',
   past:[{ago:72,svc:['botox'],tx:'First Botox — forehead & glabella',prov:'tam',amt:560},{ago:60,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:680},{ago:50,svc:['peel'],tx:'VI Peel Purify',prov:'rory',amt:450},{ago:40,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:680},{ago:30,svc:['filler'],tx:'Lip hydration filler',prov:'tam',amt:850},{ago:20,svc:['botox','peel'],tx:'Botox + VI Peel',prov:'tam',amt:1120},{ago:10,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:680}],
   upcoming:{in:2,time:'10:00',svc:['botox'],prov:'tam',status:'confirmed',note:'Private Friday appointment with Tam; light numbing cream preferred.'},
-  goals:'Keep a soft, natural look and healthy glow',prior:'Botox, lip hydration filler, VI Peel',allergies:'None',
+  goalTags:["Soften forehead & 11s","Healthy glow & collagen","Subtle lip fullness"],goals:'Keep a soft, natural look and healthy glow',prior:'Botox, lip hydration filler, VI Peel',allergies:'None',
   prefs:{preferredContact:'Text',provider:'tam',time:'Morning appointments',notes:'Light numbing cream; fragrance-free products'},
   notes:'VIP member; approaching her 10-Visit Super Special.'},
  {n:9,name:'Vivienne Laurent',email:'vivienne.laurent@example.com',phone:'(619) 555-0219',dob:'1972-08-05',level:'VIP / Super Special',tier:'vip',vip:true,
   fav:'Botox + Dermal Filler',
   past:[{ago:90,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:720},{ago:80,svc:['filler'],tx:'Cheek filler',prov:'tam',amt:1300},{ago:70,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:720},{ago:60,svc:['peel'],tx:'VI Peel Advanced',prov:'rory',amt:550},{ago:50,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:720},{ago:40,svc:['filler'],tx:'Lip filler',prov:'tam',amt:850},{ago:30,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:720},{ago:20,svc:['skin'],tx:'Prescriptive skincare review',prov:'rory',amt:240},{ago:12,svc:['filler'],tx:'Cheek & lip touch-up',prov:'tam',amt:1150},{ago:3,svc:['botox'],tx:'Botox — upper face (10th treatment)',prov:'tam',amt:720}],
-  goals:'Refined, natural results maintained over time',prior:'Botox, filler, VI Peel',allergies:'None',notes:'VIP member; 10-Visit Super Special unlocked.'},
+  goalTags:["Under-eye & cheek refresh","Healthy glow & collagen"],goals:'Refined, natural results maintained over time',prior:'Botox, filler, VI Peel',allergies:'None',notes:'VIP member; 10-Visit Super Special unlocked.'},
  {n:10,name:'Adelaide Monroe',email:'adelaide.monroe@example.com',phone:'(858) 555-0220',dob:'1969-02-21',level:'Top VIP / Super Special',tier:'vip',vip:true,
   fav:'Full facial balancing',
   past:[{ago:100,svc:['filler'],tx:'Cheek filler',prov:'tam',amt:1350},{ago:90,svc:['peel'],tx:'VI Peel Advanced',prov:'rory',amt:550},{ago:80,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:760},{ago:70,svc:['filler'],tx:'Lip & chin filler',prov:'tam',amt:1400},{ago:60,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:760},{ago:50,svc:['peel'],tx:'VI Peel',prov:'rory',amt:550},{ago:40,svc:['botox','filler'],tx:'Botox + cheek touch-up',prov:'tam',amt:1500},{ago:30,svc:['skin'],tx:'Prescriptive skincare review',prov:'rory',amt:240},{ago:22,svc:['botox'],tx:'Botox — upper face (10th treatment)',prov:'tam',amt:760},{ago:12,svc:['filler'],tx:'Facial balancing refinement',prov:'tam',amt:1250},{ago:4,svc:['botox'],tx:'Botox — upper face',prov:'tam',amt:760}],
   upcoming:{in:3,time:'11:00',svc:['filler','peel'],prov:'tam',status:'confirmed',note:'Private appointment with Tam; review Super Special reward together.'},
-  goals:'Maintain facial balance with a natural finish',prior:'Botox, filler, peels, skincare',allergies:'None',notes:'Top VIP member; Super Special unlocked, multiple treatments.'}
+  goalTags:["Jawline / clenching relief","Weight & wellness support","Healthy glow & collagen"],goals:'Maintain facial balance with a natural finish',prior:'Botox, filler, peels, skincare',allergies:'None',notes:'Top VIP member; Super Special unlocked, multiple treatments.'}
 ];
 
 function forms(c){
@@ -94,7 +94,7 @@ function buildRecords(){
   var total=c.past.length+(c.upcoming?1:0);
   out.crm[k]={email:c.email,name:c.name,phone:c.phone,dob:c.dob,tier:c.tier,level:c.level,visits:total,bookingsTotal:total,ss:c.past.length,fav:c.fav,lastVisit:last,notes:c.notes,seeded:true,demoSeed:'v2',spend:spend,
    interactions:[{t:Date.now()-86400000,type:'booking',title:c.upcoming?'Upcoming private appointment scheduled':'Appointment history on file',detail:total+' appointment'+(total===1?'':'s')+' · '+c.level}]};
-  var pr={email:c.email,name:c.name,phone:c.phone,dob:c.dob,vip:c.vip,memberStatus:c.vip?'active':'none',goals:c.goals,forms:forms(c),created:Date.now()-86400000*60,demoSeed:'v2'};
+  var pr={email:c.email,name:c.name,phone:c.phone,dob:c.dob,vip:c.vip,memberStatus:c.vip?'active':'none',goals:c.goals,goalTags:(c.goalTags||[]).slice(),forms:forms(c),created:Date.now()-86400000*60,demoSeed:'v2'};
   if(c.prefs){pr.preferences=c.prefs;pr.practitioner=c.prefs.provider}
   if(c.email===PORTAL.email){pr.pwHash=PW_HASH;pr.activatedAt=Date.now()-86400000*30;pr.emergencyName='Daniel Vance';pr.emergencyPhone='(858) 555-0299'}
   out.profiles[k]=pr;
@@ -139,6 +139,7 @@ function run(){
   if(!d.crmClients[k]){d.crmClients[k]=rec.crm[k];changed=true}
   else if(d.crmClients[k].demoSeed!=='v2'){d.crmClients[k]=Object.assign({},rec.crm[k],d.crmClients[k],{demoSeed:'v2',level:rec.crm[k].level});changed=true}
   if(!d.profiles[k]){d.profiles[k]=rec.profiles[k];changed=true}
+  else if(d.profiles[k].demoSeed&&!Array.isArray(d.profiles[k].goalTags)&&!d.profiles[k].goalTagsSaved){d.profiles[k].goalTags=(rec.profiles[k].goalTags||[]).slice();changed=true}
   else if(k===PORTAL.email&&!d.profiles[k].pwHash){d.profiles[k].pwHash=PW_HASH;d.profiles[k].demoSeed='v2';changed=true}
  });
  rec.bookings.forEach(function(b){ if(!d.bookings.some(function(x){return x.id===b.id})){
