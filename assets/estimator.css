@@ -110,3 +110,8 @@
 .tx-bd{padding:26px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .tx-bd .go{margin-top:auto;padding-top:4px}
 @media(min-width:1000px){.tx-ph{aspect-ratio:4/4.2}.tx-bd{padding:26px 16px 18px}}
+
+/* Prevent mobile double-tap zoom on rapid taps */
+html, body, button, a, input, select, textarea, label, [role="button"], .ma-est-tile {
+  touch-action: manipulation;
+}

@@ -239,3 +239,8 @@ section{padding:64px 0}
 .mail-note span{color:#bf8d2f;font-weight:700}
 .promo-sent{display:flex;width:max-content;margin:0 auto 12px}
 @keyframes mailIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Prevent mobile double-tap zoom on rapid taps */
+html, body, button, a, input, select, textarea, label, [role="button"], .ma-est-tile {
+  touch-action: manipulation;
+}
