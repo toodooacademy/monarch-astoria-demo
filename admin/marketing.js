@@ -223,14 +223,42 @@ R_CUSTOM.journal=function(){var J=C.journal();var pub=J.filter(function(a){retur
   if(editJr==='new')h+=jrForm({});
   h+='<div class="sp-list">'+J.map(function(a,i){if(editJr===a.id)return jrForm(a);
     if(jrQ&&(a.title+' '+a.summary).toLowerCase().indexOf(jrQ.toLowerCase())<0)return '';
-    return '<div class="sp-row'+(a.published===false?' off':'')+'"><img class="sp-thumb" src="../assets/img/'+esc(a.img||'consult')+'.jpg" alt=""><div class="bd"><div class="sp-top"><span class="fmt-pill">'+esc((C.JCATS.filter(function(c){return c[0]===a.cat})[0]||['',a.cat])[1])+'</span>'+(a.videoOn?'<span class="plat-pill">Video guide</span>':'')+'<span class="plat-pill">'+esc(a.read||3)+' min</span></div><b>'+esc(a.title)+'</b><small>'+esc(a.summary||'')+'</small></div>'+
+    return '<div class="sp-row'+(a.published===false?' off':'')+'"><img class="sp-thumb jr-thumb" src="'+esc(jrTopSrc(a))+'" alt=""><div class="bd"><div class="sp-top"><span class="fmt-pill">'+esc((C.JCATS.filter(function(c){return c[0]===a.cat})[0]||['',a.cat])[1])+'</span>'+(a.videoOn?'<span class="plat-pill">Video guide</span>':'')+'<span class="plat-pill">'+esc(a.read||3)+' min</span></div><b>'+esc(a.title)+'</b><small>'+esc(a.summary||'')+'</small></div>'+
      '<label class="sw"><input type="checkbox" data-jrpub="'+esc(a.id)+'"'+(a.published!==false?' checked':'')+'><span></span><em>'+(a.published===false?'Draft':'Published')+'</em></label><button class="btn sm" data-jredit="'+esc(a.id)+'">Edit</button></div>'}).join('')+'</div></div>';
   return h};
-function jrForm(a){return '<div class="svc-edit" id="jrEdit"><div class="fgrid"><label class="fl">Title<input id="jrTitle" value="'+esc(a.title||'')+'"></label>'+
+/* ---- Top article image (uploaded photo, compressed in-browser) + cover presets ---- */
+var JR_PRESETS=[['extra-01-hydration-serum','Hydration & Serum'],['extra-02-natural-glow','Natural Glow'],['extra-03-botanical-apothecary','Botanical Apothecary'],['extra-04-calm-treatment-room','Calm Treatment Room'],['extra-05-peptide-wellness','Peptide Wellness'],['extra-06-calm-aftercare','Calm Aftercare']];
+var JR_ART={j1:1,j2:1,j3:1,j4:1,j5:1,j6:1,j7:1,j8:1,j9:1,j10:1,j11:1,j12:1,j13:1,j14:1,j15:1,j16:1,j17:1,j18:1,j19:1,j20:1};
+var jrPending='';
+function jrIsImg(v){return typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)}
+function jrArt(id,cover){if(cover&&JR_PRESETS.some(function(p){return p[0]===cover}))return '../assets/img/journal/'+cover+'.svg';id=String(id||'');return '../assets/img/journal/'+(JR_ART[id]?id:'cover')+'.svg'}
+function jrTopSrc(a){return jrIsImg(a&&a.customImage)?a.customImage:jrArt(a&&a.id,a&&a.cover)}
+function jrTopBox(a){var custom=jrIsImg(jrPending);
+  return '<div class="jr-top" id="jrTop"><div class="jr-top-head"><b>Top article image</b><small id="jrTopState">'+(custom?'Uploaded photo':'Cover illustration')+'</small></div>'+
+   '<div class="jr-top-prev"><img id="jrTopPrev" src="'+esc(custom?jrPending:jrArt(a.id,a.cover))+'" alt="Top article image preview"></div>'+
+   '<input type="file" id="jrTopFile" accept="image/*" hidden>'+
+   '<div class="jr-top-acts"><button type="button" class="btn gold sm" id="jrTopPick">'+(custom?'Replace image':'Upload top image')+'</button>'+
+   '<button type="button" class="btn sm" id="jrTopRemove"'+(custom?'':' hidden')+'>Remove uploaded image</button></div>'+
+   '<p class="jr-top-note" id="jrTopNote">Shows at the top of the article on the live Journal page. Tap Save to keep changes.</p></div>'}
+function jrCompress(file,cb){var rd=new FileReader();rd.onerror=function(){cb(null)};rd.onload=function(){var im=new Image();im.onerror=function(){cb(null)};im.onload=function(){
+  var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,max=1200,sc=Math.min(1,max/Math.max(w,1));
+  var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);cx.drawImage(im,0,0,cw,ch);
+  var out=cv.toDataURL('image/jpeg',0.82);if(out.length>900000)out=cv.toDataURL('image/jpeg',0.7);cb(out)};im.src=rd.result};rd.readAsDataURL(file)}
+function jrPaintTop(){var prev=document.getElementById('jrTopPrev');if(!prev)return;var custom=jrIsImg(jrPending);
+  var sel=document.getElementById('jrCover'),id=sel?sel.dataset.id:'';
+  prev.src=custom?jrPending:jrArt(id,sel?sel.value:'');
+  document.getElementById('jrTopState').textContent=custom?'Uploaded photo':'Cover illustration';
+  var pk=document.getElementById('jrTopPick');pk.textContent=custom?'Replace image':'Upload top image';
+  document.getElementById('jrTopRemove').hidden=!custom}
+
+function jrForm(a){jrPending=a.customImage||'';var cov=JR_PRESETS.some(function(p){return p[0]===a.cover})?a.cover:'';
+  return '<div class="svc-edit jr-form" id="jrEdit"><div class="fgrid jr-fgrid"><label class="fl jr-full">Title<input id="jrTitle" value="'+esc(a.title||'')+'"></label>'+
   '<label class="fl">Category<select id="jrCat">'+C.JCATS.map(function(c){return '<option value="'+c[0]+'"'+(a.cat===c[0]?' selected':'')+'>'+esc(c[1])+'</option>'}).join('')+'</select></label>'+
-  '<label class="fl">Photo<select id="jrImg">'+IMGS.concat(['san-diego']).map(function(x){return '<option'+((a.img||'consult')===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
-  '<label class="fl">Read time (min)<input id="jrRead" type="number" value="'+esc(a.read||3)+'"></label>'+
-  '<label class="fl">Video guide URL<input id="jrVideo" value="'+esc(a.video||'')+'"></label>'+
+  '<label class="fl">Read time (min)<input id="jrRead" type="number" inputmode="numeric" value="'+esc(a.read||3)+'"></label></div>'+
+  jrTopBox(a)+
+  '<div class="fgrid jr-fgrid"><label class="fl jr-full">Cover preset <span class="jr-hint">(used if no photo uploaded)</span><select id="jrCover" data-id="'+esc(a.id||'')+'"><option value="">Default article artwork</option>'+JR_PRESETS.map(function(p){return '<option value="'+p[0]+'"'+(cov===p[0]?' selected':'')+'>'+esc(p[1])+'</option>'}).join('')+'</select></label>'+
+  '<label class="fl">Video guide URL<input id="jrVideo" value="'+esc(a.video||'')+'" placeholder="https://"></label>'+
   '<label class="fl">CTA buttons<select id="jrCta"><option value="both">Consultation + Book with Tam or Rory</option><option value="consult"'+(a.cta==='consult'?' selected':'')+'>Consultation only</option><option value="treatment"'+(a.cta==='treatment'?' selected':'')+'>Book with Tam or Rory only</option></select></label></div>'+
   '<label class="sw" style="margin:6px 0 10px"><input type="checkbox" id="jrVidOn"'+(a.videoOn?' checked':'')+'><span></span><em>Show video walkthrough slot</em></label>'+
   '<label class="fl">Summary<textarea id="jrSum" rows="2">'+esc(a.summary||'')+'</textarea></label>'+
@@ -291,13 +319,24 @@ function bindCustom(){
   // journal
   V.querySelectorAll('[data-jredit]').forEach(function(b){b.onclick=function(){editJr=b.dataset.jredit;show('journal')}});
   var jn=document.getElementById('jrNew');if(jn)jn.onclick=function(){editJr='new';show('journal')};
+  var jcv=document.getElementById('jrCover');if(jcv)jcv.onchange=function(){jrPaintTop()};
+  var jfile=document.getElementById('jrTopFile');
+  var jpick=document.getElementById('jrTopPick');if(jpick&&jfile)jpick.onclick=function(){jfile.value='';jfile.click()};
+  if(jfile)jfile.onchange=function(){var f=jfile.files&&jfile.files[0];if(!f)return;var note=document.getElementById('jrTopNote');
+    if(!/^image\//.test(f.type||'')&&!/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name||'')){note.textContent='Please choose a photo (JPG, PNG or WebP).';return}
+    note.textContent='Preparing photo…';
+    jrCompress(f,function(d){if(!d){note.textContent='That photo could not be read. Try a JPG or PNG.';return}
+      jrPending=d;jrPaintTop();document.getElementById('jrTopNote').textContent='Photo ready ('+Math.round(d.length*0.75/1024)+' KB). Tap Save to keep it.'})};
+  var jrm=document.getElementById('jrTopRemove');if(jrm)jrm.onclick=function(){jrPending='';jrPaintTop();document.getElementById('jrTopNote').textContent='Uploaded photo removed. The cover preset will show. Tap Save to keep changes.'};
   var jc=document.getElementById('jrCancel');if(jc)jc.onclick=function(){editJr=null;show('journal')};
   var js=document.getElementById('jrSave');if(js)js.onclick=function(){var g=function(i){return document.getElementById(i).value.trim()};var J=C.journal();
-    var o={title:g('jrTitle'),cat:g('jrCat'),img:g('jrImg'),read:+g('jrRead')||3,video:g('jrVideo'),videoOn:document.getElementById('jrVidOn').checked,cta:g('jrCta'),summary:g('jrSum'),
+    var o={title:g('jrTitle'),cat:g('jrCat'),cover:g('jrCover'),customImage:jrIsImg(jrPending)?jrPending:'',read:+g('jrRead')||3,video:g('jrVideo'),videoOn:document.getElementById('jrVidOn').checked,cta:g('jrCta'),summary:g('jrSum'),
       takeaways:document.getElementById('jrTake').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),body:pairs(document.getElementById('jrBody').value),faq:pairs(document.getElementById('jrFaq').value)};
     if(!o.title){toast('Add a title');return}
     if(js.dataset.id)J.forEach(function(x){if(x.id===js.dataset.id)Object.assign(x,o)});else{o.id=uid('j');o.published=true;J.push(o)}
-    C.saveJournal(J);editJr=null;toast('Saved ✓');show('journal')};
+    var before=localStorage.getItem(KEY);C.saveJournal(J);
+    if(localStorage.getItem(KEY)===before&&JSON.stringify(C.journal())!==JSON.stringify(J)){try{localStorage.setItem(KEY,before)}catch(e){}toast('Could not save: storage is full. Try a smaller photo.');return}
+    editJr=null;toast('Saved ✓');show('journal')};
   V.querySelectorAll('[data-jrdel]').forEach(function(b){b.onclick=function(){if(!confirm('Delete this article?'))return;C.saveJournal(C.journal().filter(function(x){return x.id!==b.dataset.jrdel}));editJr=null;toast('Saved ✓');show('journal')}});
   V.querySelectorAll('[data-jrpub]').forEach(function(c){c.onchange=function(){var J=C.journal();J.forEach(function(x){if(x.id===c.dataset.jrpub)x.published=c.checked});C.saveJournal(J);toast('Saved ✓');show('journal')}});
   var jq=document.getElementById('jrSearch');if(jq)jq.oninput=function(){jrQ=jq.value;var pos=jq.selectionStart;show('journal');var n=document.getElementById('jrSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
