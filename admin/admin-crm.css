@@ -563,3 +563,29 @@ input[type="checkbox"]:not([hidden]), input[type="radio"]{box-sizing:border-box}
   #view .it select.ss{flex:0 1 auto;min-width:0;max-width:46%}
   #view .it .bd small{overflow-wrap:anywhere}
 }
+
+/* ===== p17: expanded client record — stack label/value rows on mobile, no clipping ===== */
+.cl-grid2,.cl-grid2>*,.cl-sec,.cl-body>*,.cl-kv,.cl-kv dd,.gi,.gi-note,.gi-up{min-width:0;max-width:100%}
+.gi-map{max-width:100%;flex-wrap:wrap;white-space:normal;border-radius:14px}
+.gi-map em,.gi-map b{min-width:0;overflow-wrap:anywhere}
+.gi-pill,.gi-mini i{max-width:100%;white-space:normal}
+@media(max-width:720px){
+  .cl-body{padding:12px 10px}
+  .cl-sec{padding:13px 12px}
+  .cl-kv{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .cl-kv dt{margin-top:9px;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+  .cl-kv dt:first-child{margin-top:0}
+  .cl-kv dd{padding-bottom:7px;border-bottom:1px solid #f3ede3}
+  .cl-kv dd:last-of-type{border-bottom:0;padding-bottom:0}
+  .cl-kv dd .gi{margin-top:2px}
+  .gi-ups{flex-direction:column;align-items:stretch}
+  .gi-map{display:flex;width:100%;justify-content:flex-start}
+  /* other label/value grids in modals & drawers */
+  .mcard .dl,.dl{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .mcard .dl dt,.dl dt{margin-top:8px}
+  .mcard .dl dt:first-child,.dl dt:first-child{margin-top:0}
+  .mcard .dl dd,.dl dd{text-align:left;padding-bottom:6px;border-bottom:1px solid #f3ede3;overflow-wrap:anywhere}
+  .kv,.vdl{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .kv dt,.vdl dt{margin-top:8px}
+  .kv dd,.vdl dd{margin:0 0 6px;overflow-wrap:anywhere}
+}
