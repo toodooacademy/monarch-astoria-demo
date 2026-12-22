@@ -225,18 +225,12 @@ R.member=function(){var M=X.get('memberships'),PL=profilesList().filter(function
   return h};
 
 /* ---------- Payments & deposits ---------- */
-R.pay=function(){var Dp=X.get('deposit'),Po=X.get('payout'),B=load().bookings.filter(function(b){return b.deposit});
+R.pay=function(){var Dp=X.get('deposit'),B=load().bookings.filter(function(b){return b.deposit});
   var h='<div class="grid2"><div class="panel"><div class="pe-head"><h2>Refundable appointment deposit</h2>'+sw('id="depOn"',Dp.on,Dp.on?'On':'Off')+'</div>'+
    '<div class="fgrid" style="max-width:260px">'+fld('Deposit amount ($)','id="depAmt"',Dp.amount,'number')+'</div>'+
    '<label class="fl">Refund policy text<textarea id="depPolicy" rows="3">'+esc(Dp.policy)+'</textarea></label>'+
    '<div class="macts"><button class="btn gold sm" id="depSave">Save deposit settings</button></div></div>'+
-   '<div class="panel"><div class="pe-head"><h2>Card acceptance &amp; payouts</h2>'+sw('id="poOn"',Po.on,Po.on?'Active':'Inactive')+'</div>'+
-   '<label class="fl">Payment processor<select id="poProc">'+[['','Choose…'],['stripe','Stripe'],['square','Square'],['bank','Bank account']].map(function(o){return '<option value="'+o[0]+'"'+(Po.processor===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-   fld('Business legal name','id="poName"',Po.legalName,'text','Monarch Astoria Aesthetic Nursing & Wellness Inc.')+
-   '<div class="fgrid">'+fld('Settlement account / payout card (last 4)','id="poLast" inputmode="numeric" maxlength="4"',Po.last4,'text','••••')+
-   '<label class="fl">Deposit routing status<select id="poStatus">'+['Not connected','Pending verification','Connected'].map(function(s){return '<option'+(Po.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label></div>'+
-   '<p class="mut small">Only the last 4 digits are kept. Never enter full account or card numbers here.</p>'+
-   '<div class="macts"><button class="btn gold sm" id="poSave">Save payout setup</button></div></div></div>';
+   (window.MAPayouts?MAPayouts.card():'')+'</div>';
   h+='<div class="panel"><h2>Deposit holds <span class="cnt2">'+B.length+'</span></h2><div class="list">'+(B.slice().sort(sortA).reverse().map(function(b){var ds=(b.deposit&&b.deposit.status)||'hold';
     return '<div class="it"><div class="av">'+esc(initials(b.name))+'</div><div class="bd"><b>'+esc(b.name)+'</b><small>'+esc(svcLabel(b))+' · '+fmtD(b.date)+' · '+esc(X.money(b.deposit.amount))+(b.deposit.cardName?' · '+esc(b.deposit.cardName):'')+'</small></div>'+
     '<select class="ss" data-depst="'+esc(b.id)+'">'+[['hold','On hold'],['applied','Applied to treatment'],['refunded','Refunded']].map(function(s){return '<option value="'+s[0]+'"'+(ds===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="empty">No deposit holds yet.</div>')+'</div></div>';
@@ -359,8 +353,7 @@ bind=function(){_bind();
   var es=document.getElementById('extraSave');if(es)es.onclick=function(){var v=document.getElementById('extraPct').value;X.set('profile',{extraPct:v===''?'':+v});toast('Reward saved')};
   // payments
   var ds=document.getElementById('depSave');if(ds)ds.onclick=function(){var Dp=X.get('deposit');Dp.on=document.getElementById('depOn').checked;var a=document.getElementById('depAmt').value;Dp.amount=a===''?0:+a;Dp.policy=document.getElementById('depPolicy').value.trim();X.set('deposit',Dp);toast('Deposit settings saved');render()};
-  var pos=document.getElementById('poSave');if(pos)pos.onclick=function(){var Po=X.get('payout');Po.on=document.getElementById('poOn').checked;Po.processor=document.getElementById('poProc').value;Po.legalName=document.getElementById('poName').value.trim();
-    var l4=document.getElementById('poLast').value.replace(/\D/g,'');Po.last4=l4.slice(-4);Po.status=document.getElementById('poStatus').value;X.set('payout',Po);toast('Payout setup saved');render()};
+  if(window.MAPayouts)MAPayouts.bind();
   V.querySelectorAll('[data-depst]').forEach(function(s){s.onchange=function(){var d=load();d.bookings.forEach(function(b){if(b.id===s.dataset.depst&&b.deposit)b.deposit.status=s.value});save(d);toast('Deposit updated')}});
   document.querySelectorAll('[data-review]').forEach(function(b){b.onclick=function(e){e.stopPropagation();openReview(b.dataset.review)}});
   // reminders
