@@ -458,7 +458,6 @@ function openVaultModal(){
   if(err) err.textContent='';
   drawVaultBoxes();
   m.hidden=false;
-  setTimeout(function(){try{inp&&inp.focus()}catch(e){}},40);
 }
 function closeVaultModal(){
   var m=document.getElementById('vault-modal');if(m)m.hidden=true;
@@ -491,7 +490,6 @@ function submitVaultPin(){
     if(err)err.textContent='PIN did not match today’s code. Please try again.';
     inp.value='';
     drawVaultBoxes();
-    inp.focus();
   }
 }
 
@@ -532,13 +530,22 @@ function initAuthGate(){
       }
     }
   }
+  var unlocking=false;
   function completeSignIn(email,name,mode){
+    if(unlocking)return;
+    unlocking=true;
     setL1({email:email,name:name,mode:mode,signedInAt:Date.now()});
+    try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
     root.classList.remove('auth-locked');
-    syncTopBar();
-    window.dispatchEvent(new Event('ma-unlocked'));
-    window.dispatchEvent(new Event('resize'));
     try{window.scrollTo(0,0)}catch(e){}
+    try{syncTopBar()}catch(e){}
+    var runUnlock=function(){
+      unlocking=false;
+      try{window.dispatchEvent(new Event('ma-unlocked'))}catch(e){}
+      try{enhanceAppointmentsView()}catch(e){}
+      try{syncTopBar()}catch(e){}
+    };
+    if(typeof requestAnimationFrame==='function'){requestAnimationFrame(runUnlock)}else{setTimeout(runUnlock,0)}
   }
   function signOut(){
     try{sessionStorage.setItem('ma_admin_demo_signed_out','1')}catch(e){}
@@ -572,12 +579,31 @@ function initAuthGate(){
 
   var otps=Array.prototype.slice.call(gate.querySelectorAll('.ag-otp input'));
   otps.forEach(function(inp,idx){
+    inp.addEventListener('focus',function(){
+      try{inp.select()}catch(e){}
+    });
+    inp.addEventListener('click',function(){
+      try{inp.select()}catch(e){}
+    });
     inp.addEventListener('input',function(){
-      inp.value=inp.value.replace(/\D/g,'').slice(0,1);
-      if(inp.value&&otps[idx+1]) otps[idx+1].focus();
+      var digits=(inp.value||'').replace(/\D/g,'');
+      if(digits.length>1&&digits.length<=6&&idx===0){
+        digits.split('').forEach(function(ch,i){if(otps[i])otps[i].value=ch});
+        var next=otps[Math.min(5,digits.length)];
+        if(next) next.focus();
+        return;
+      }
+      inp.value=digits.slice(-1);
+      if(inp.value&&otps[idx+1]){
+        otps[idx+1].focus();
+        try{otps[idx+1].select()}catch(e){}
+      }
     });
     inp.addEventListener('keydown',function(e){
-      if(e.key==='Backspace'&&!inp.value&&otps[idx-1]) otps[idx-1].focus();
+      if(e.key==='Backspace'&&!inp.value&&otps[idx-1]){
+        otps[idx-1].value='';
+        otps[idx-1].focus();
+      }
     });
     inp.addEventListener('paste',function(e){
       var txt=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
@@ -1310,7 +1336,7 @@ function initVaultModal(){
       else if(k==='del') inp.value=inp.value.slice(0,-1);
       else if(inp.value.length<4) inp.value+=k;
       document.getElementById('vm-err').textContent='';
-      drawVaultBoxes();inp.focus();
+      drawVaultBoxes();
       if(inp.value.length===4&&/^\d$/.test(k)) submitVaultPin();
     });
   }
@@ -1319,14 +1345,21 @@ function initVaultModal(){
 /* ===== Observe #view for Appointments Enhancements ===== */
 function watchAppointments(){
   var V=document.getElementById('view');if(!V)return;
+  var pending=false;
+  var run=function(){
+    pending=false;
+    if(document.documentElement.classList.contains('auth-locked'))return;
+    try{if(currentTabName()==='appts') enhanceAppointmentsView()}catch(e){}
+    try{if(currentTabName()==='seo') bindTop20Links()}catch(e){}
+    try{ensureVipCriteriaCard()}catch(e){}
+  };
   var mo=new MutationObserver(function(){
-    if(currentTabName()==='appts') enhanceAppointmentsView();
-    if(currentTabName()==='seo') bindTop20Links();
-    ensureVipCriteriaCard();
+    if(pending||document.documentElement.classList.contains('auth-locked'))return;
+    pending=true;
+    setTimeout(run,0);
   });
   mo.observe(V,{childList:true});
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tabs button'))setTimeout(ensureVipCriteriaCard,60)});
-  setTimeout(ensureVipCriteriaCard,200);
 }
 
 /* ===== Public API ===== */

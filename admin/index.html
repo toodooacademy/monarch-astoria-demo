@@ -6,10 +6,10 @@
 <link rel="icon" type="image/png" href="../assets/img/butterfly.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Libre+Baskerville&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=p14"><link rel="stylesheet" href="marketing.css?v=p14">
-<link rel="stylesheet" href="../assets/tiers.css?v=p14"><link rel="stylesheet" href="../assets/super.css?v=p14">
-<link rel="stylesheet" href="admin-crm.css?v=p14">
-<link rel="stylesheet" href="hosting.css?v=p14">
+<link rel="stylesheet" href="admin.css?v=p15"><link rel="stylesheet" href="marketing.css?v=p15">
+<link rel="stylesheet" href="../assets/tiers.css?v=p15"><link rel="stylesheet" href="../assets/super.css?v=p15">
+<link rel="stylesheet" href="admin-crm.css?v=p15">
+<link rel="stylesheet" href="hosting.css?v=p15">
 </head><body>
 
 <!-- Layer 1: Admin Sign-In (Email + Password + Two-Factor Authentication / 2FA) -->
@@ -50,18 +50,18 @@
    <p class="ag-sub" id="ag-2fa-desc" style="margin-bottom:12px">Enter the 6-digit code from your authenticator app.</p>
    <form class="ag-form" id="ag-form2" autocomplete="off">
     <div class="ag-otp" aria-label="6-digit 2FA verification code">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
-     <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 2">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 3">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 4">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 5">
+     <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 6">
     </div>
     <p class="ag-hint">Preview mode: enter any 6-digit code (e.g. <b>123456</b>)</p>
     <div class="ag-err" id="ag-err2" role="alert" aria-live="polite"></div>
     <div class="ag-row">
      <button type="button" class="ag-btn sec" id="ag-back">Back</button>
-     <button type="submit" class="ag-btn">Verify &amp; Sign In</button>
+     <button type="submit" class="ag-btn" id="ag-verify">Verify &amp; Sign In</button>
     </div>
    </form>
   </div>
@@ -121,7 +121,7 @@
 <div id="view"></div>
 <p class="acredit"><span class="tc-mark" aria-hidden="true"></span>Website by TOP Consulting</p></main></div>
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
-<script src="../assets/site.js?v=p14"></script><script src="../assets/data.js?v=p14"></script><script src="../assets/client.js?v=p14"></script><script>try{var u=JSON.parse(sessionStorage.getItem("ma_owner_ui")||"{}");if(["seo","social","portfolio","journal","clients","security"].indexOf(u.tab)>=0){sessionStorage.setItem("ma_admin_custom",u.tab);u.tab="appts";sessionStorage.setItem("ma_owner_ui",JSON.stringify(u))}}catch(e){}</script><script src="../assets/demo-seed.js?v=p14"></script><script src="../assets/tiers.js?v=p14"></script><script src="../assets/mail.js?v=p14"></script><script src="admin-crm.js?v=p14"></script><script src="admin.js?v=p14"></script><script src="../assets/content.js?v=p14"></script><script src="marketing.js?v=p14"></script>
-<script src="hosting.js?v=p14"></script>
-<script src="tiers-admin.js?v=p14"></script><script src="../assets/super.js?v=p14"></script><script src="super-admin.js?v=p14"></script>
-<script src="../assets/top-credit.js?v=p14"></script><script>(function(){var p=document.getElementById("ag-preview");if(p&&!p.onclick){p.addEventListener("click",function(){if(p.onclick)return;try{sessionStorage.setItem("ma_admin_l1_session",JSON.stringify({email:"tam@monarchastoria.com",name:"Tam Skopek, NP",mode:"preview",signedInAt:Date.now()}))}catch(e){}document.documentElement.classList.remove("auth-locked");window.dispatchEvent(new Event("ma-unlocked"))})}})();</script></body></html>
+<script src="../assets/site.js?v=p15"></script><script src="../assets/data.js?v=p15"></script><script src="../assets/client.js?v=p15"></script><script>try{var u=JSON.parse(sessionStorage.getItem("ma_owner_ui")||"{}");if(["seo","social","portfolio","journal","clients","security"].indexOf(u.tab)>=0){sessionStorage.setItem("ma_admin_custom",u.tab);u.tab="appts";sessionStorage.setItem("ma_owner_ui",JSON.stringify(u))}}catch(e){}</script><script src="../assets/demo-seed.js?v=p15"></script><script src="../assets/tiers.js?v=p15"></script><script src="../assets/mail.js?v=p15"></script><script src="admin-crm.js?v=p15"></script><script src="admin.js?v=p15"></script><script src="../assets/content.js?v=p15"></script><script src="marketing.js?v=p15"></script>
+<script src="hosting.js?v=p15"></script>
+<script src="tiers-admin.js?v=p15"></script><script src="../assets/super.js?v=p15"></script><script src="super-admin.js?v=p15"></script>
+<script src="../assets/top-credit.js?v=p15"></script><script>(function(){var p=document.getElementById("ag-preview");if(p&&!p.onclick){p.addEventListener("click",function(){if(p.onclick)return;try{sessionStorage.setItem("ma_admin_l1_session",JSON.stringify({email:"tam@monarchastoria.com",name:"Tam Skopek, NP",mode:"preview",signedInAt:Date.now()}))}catch(e){}document.documentElement.classList.remove("auth-locked");window.dispatchEvent(new Event("ma-unlocked"))})}})();</script></body></html>

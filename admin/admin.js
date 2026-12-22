@@ -11,7 +11,7 @@ function fmtD(s,long){return parse(s).toLocaleDateString('en-US',long?{weekday:'
 function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' h ago';return Math.round(h/24)+' d ago'}
 function services(){return MA.settings.services()}
 function svcName(id){var S=services();for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i].name;var D=(window.MA_DATA||{}).services||[];for(var j=0;j<D.length;j++)if(D[j].id===id)return D[j].name;return id||'—'}
-function svcLabel(b){if(!b)return '—';if(Array.isArray(b.services)&&b.services.length)return b.services.map(svcName).join(' + ');return b.serviceLabel||svcLabel(b)}
+function svcLabel(b){if(!b)return '—';if(Array.isArray(b.services)&&b.services.length)return b.services.map(svcName).join(' + ');return b.serviceLabel||svcName(b.service)}
 function provName(id){return id==='tam'?'Tam Skopek':id==='rory'?'Rory Skopek':id==='any'?'First available':'—'}
 function initials(n){return (n||'?').split(' ').map(function(x){return x[0]}).join('').slice(0,2).toUpperCase()}
 function label(s){return {noshow:'No-show',requested:'New request',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled',new:'New',contacted:'Contacted',booked:'Booked',open:'Open',followed:'Followed up',recovered:'Recovered',lost:'Closed'}[s]||s}

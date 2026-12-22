@@ -51,7 +51,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('[data-ss-a
  if(a){e.preventDefault();SS.addTreatment(a.dataset.ssAdd);toast('+1 completed treatment ✓');redraw(a.closest('.ss-mini'))}
  if(r){e.preventDefault();SS.redeem(r.dataset.ssRedeem);toast('Super Special redeemed ✓');redraw(r.closest('.ss-mini'))}});
 function redraw(box){if(!box)return;var inModal=!!box.closest('#mcard');box.remove();if(inModal)drawer();else clients()}
-if(V)new MutationObserver(function(){inject();clients()}).observe(V,{childList:true,subtree:true});
+if(V)new MutationObserver(function(){if(document.documentElement.classList.contains('auth-locked')||!isMember())return;inject();clients()}).observe(V,{childList:true,subtree:true});
 var M=document.getElementById('modal');if(M)new MutationObserver(drawer).observe(M,{childList:true,subtree:true,attributes:true});
 inject();
 })();

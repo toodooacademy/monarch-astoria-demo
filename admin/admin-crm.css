@@ -98,12 +98,14 @@ html:not(.auth-locked) #auth-gate{display:none!important;pointer-events:none!imp
 
 /* ===== Layer 2: Client Details / Clinical Vault PIN Modal ===== */
 #vault-modal{
-  position:fixed;inset:0;z-index:115;background:rgba(250,247,241,.82);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  display:grid;place-items:center;padding:18px;
+  position:fixed;inset:0;z-index:115;background:rgba(250,247,241,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
-#vault-modal[hidden]{display:none}
+#vault-modal[hidden]{display:none!important;pointer-events:none!important}
 .vm-card{
+  margin:auto 0;
   position:relative;width:min(390px,100%);background:#fff;border:1px solid #e7decb;border-radius:26px;
   padding:26px 24px 22px;box-shadow:0 28px 70px rgba(87,76,63,.16);text-align:center;animation:up .25s ease both;
 }
@@ -121,7 +123,7 @@ html:not(.auth-locked) #auth-gate{display:none!important;pointer-events:none!imp
 .vm-box.next{border-color:#c99a3d;background:#fff;box-shadow:0 0 0 3px rgba(201,154,61,.15)}
 .vm-box i{width:11px;height:11px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .12s}
 .vm-box.filled i{transform:scale(1)}
-#vm-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#vm-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 .vm-err{min-height:18px;font-size:.78rem;font-weight:700;color:#b84533;margin-bottom:8px}
 .vm-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto}
 .vm-pad button{
