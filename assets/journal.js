@@ -9,17 +9,26 @@ function embed(u){var m;
   if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/)))return 'https://www.youtube.com/embed/'+m[1];
   if((m=u.match(/vimeo\.com\/(\d+)/)))return 'https://player.vimeo.com/video/'+m[1];
   return ''}
-var AREAS=[['forehead','Forehead lines',150,62],['glabella','11s (glabella)',150,92],['crows','Crow’s feet',92,112],['crows2','',208,112],['bunny','Bunny lines',150,128],['lipflip','Lip flip',150,184],['masseter','Masseter',88,176],['masseter2','',212,176],['neck','Neck bands',150,262]];
+var AREAS=[
+  ['forehead','Forehead lines',150,70,76,58,'end'],
+  ['glabella','11s (glabella)',150,94,224,78,'start'],
+  ['crows','Crow’s feet',100,108,68,108,'end'],
+  ['crows2','',200,108,0,0,''],
+  ['bunny','Bunny lines',150,118,224,118,'start'],
+  ['lipflip','Lip flip',150,149,224,154,'start'],
+  ['masseter','Masseter',110,152,68,158,'end'],
+  ['masseter2','',190,152,0,0,''],
+  ['neck','Neck bands',150,220,76,220,'end']
+];
 function faceMap(){
-  var dots=AREAS.map(function(a){var main=a[0].replace('2','');return '<g class="fm-dot" data-area="'+main+'" tabindex="0"><circle cx="'+a[2]+'" cy="'+a[3]+'" r="11" class="fm-halo"/><circle cx="'+a[2]+'" cy="'+a[3]+'" r="5.5" class="fm-core"/>'+(a[1]?'<text x="'+(a[2]<150?a[2]-16:a[2]>150?a[2]+16:a[2]) +'" y="'+(a[2]===150?a[3]-16:a[3]+4)+'" text-anchor="'+(a[2]<150?'end':a[2]>150?'start':'middle')+'">'+esc(a[1])+'</text>':'')+'</g>'}).join('');
-  return '<div class="fmap" id="fmap"><div class="fmap-art"><svg viewBox="0 0 300 300" role="img" aria-label="Treatment area map">'+
-   '<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6ea"/><stop offset="1" stop-color="#f4e6cd"/></linearGradient></defs>'+
-   '<path d="M150 22c-50 0-78 38-78 86 0 30 8 52 20 70 12 18 32 34 58 34s46-16 58-34c12-18 20-40 20-70 0-48-28-86-78-86z" fill="url(#fg)" stroke="#dcc59a" stroke-width="2"/>'+
-   '<path d="M118 214c0 22-4 40-14 64h92c-10-24-14-42-14-64" fill="url(#fg)" stroke="#dcc59a" stroke-width="2"/>'+
-   '<path d="M106 104c8-6 22-6 30 0M164 104c8-6 22-6 30 0" stroke="#b99a63" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
-   '<path d="M108 116c6-5 20-5 26 0M166 116c6-5 20-5 26 0" stroke="#8a7350" stroke-width="2" fill="none" stroke-linecap="round"/>'+
-   '<path d="M150 122v30c-4 4-8 5-10 3M150 152c3 3 8 3 11-1" stroke="#c9ad7c" stroke-width="2" fill="none" stroke-linecap="round"/>'+
-   '<path d="M128 182c8-6 15-6 22-2 7-4 14-4 22 2-7 10-15 13-22 13s-15-3-22-13z" fill="#e7bfae" stroke="#cfa08d" stroke-width="1.5"/>'+
+  var dots=AREAS.map(function(a){
+    var main=a[0].replace('2','');
+    var line=a[1]?'<line x1="'+a[2]+'" y1="'+a[3]+'" x2="'+(a[6]==='end'?a[4]+6:a[4]-6)+'" y2="'+a[5]+'" stroke="#bfa068" stroke-width="0.9" stroke-opacity="0.7"/>':'';
+    var lbl=a[1]?'<text x="'+a[4]+'" y="'+(a[5]+3.5)+'" text-anchor="'+a[6]+'" style="font-size:10px;font-weight:600;fill:#3b3126">'+esc(a[1])+'</text>':'';
+    return '<g class="fm-dot" data-area="'+main+'" tabindex="0">'+line+'<circle cx="'+a[2]+'" cy="'+a[3]+'" r="8.5" class="fm-halo"/><circle cx="'+a[2]+'" cy="'+a[3]+'" r="4.2" class="fm-core"/>'+lbl+'</g>';
+  }).join('');
+  return '<div class="fmap" id="fmap"><div class="fmap-art"><svg viewBox="0 0 300 300" role="img" aria-label="Treatment area map" style="border-radius:20px;background:#fffdf9">'+
+   '<image href="../assets/img/face-map.jpg" x="15" y="0" width="270" height="270" preserveAspectRatio="xMidYMid meet"/>'+
    dots+'</svg></div>'+
    '<div class="fmap-list">'+[['forehead','Forehead lines','Softens horizontal lines'],['glabella','11s (glabella)','Smooths frown lines'],['crows','Crow’s feet','Softens lines by the eyes'],['bunny','Bunny lines','Smooths lines on the nose'],['lipflip','Lip flip','Gently rolls the upper lip out'],['masseter','Masseter','Relaxes the jaw muscle'],['neck','Neck bands','Softens vertical neck bands']].map(function(a){return '<button type="button" class="fm-item" data-area="'+a[0]+'"><b>'+esc(a[1])+'</b><small>'+esc(a[2])+'</small></button>'}).join('')+'</div></div>'}
 function bindMap(){var m=document.getElementById('fmap');if(!m)return;
