@@ -151,13 +151,13 @@ function run(){
 }
 run();
 
-// Admin demo auto sign-in: runs before the Admin sign-in gate reads its session.
+// Admin auto sign-in removed: always use the normal Admin sign-in screen.
 (function(){
  if(!document.getElementById('auth-gate'))return;
- if(!DEMO_MODE)return;
  try{
-  if(sessionStorage.getItem('ma_admin_demo_signed_out')==='1')return;
-  if(!sessionStorage.getItem('ma_admin_l1_session'))sessionStorage.setItem('ma_admin_l1_session',JSON.stringify({email:'tam@monarchastoria.com',name:'Tam Skopek, NP',mode:'preview',signedInAt:Date.now(),demo:true}));
+  var raw=sessionStorage.getItem('ma_admin_l1_session');
+  if(raw){var s=JSON.parse(raw);if(s&&s.demo)sessionStorage.removeItem('ma_admin_l1_session');}
+  sessionStorage.removeItem('ma_admin_demo_signed_out');
  }catch(e){}
 })();
 
