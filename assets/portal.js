@@ -267,8 +267,19 @@ function render(){
   '<div class="pt-hero pt-hero2">'+'<div class="ph-prof">'+ring(pct,pct+'%','Profile')+'<div><b>Your profile</b><span class="ph-st'+(pct>=100?' ok':'')+'">'+(pct>=100?(p.extraUnlocked&&extra?'Extra '+esc(extra)+'% unlocked':'Complete'):'Finish for extra '+esc(extra||5)+'% off')+'</span>'+(p.vip?'<span class="vip-pill">'+PI.crown+'VIP</span>':'')+'</div></div>'+'</div>';
   // visit history & saved preferences
   var pastB=bookingsFor(email).filter(function(b){return b.date<today()&&b.status!=='cancelled'}).sort(function(a,b){return (b.date+b.time)>(a.date+a.time)?1:-1});
-  if(pastB.length){h+='<div class="pt-card pt-hist"><div class="pk-head"><h2>Visit history</h2><span class="pk-count">'+pastB.length+' private appointment'+(pastB.length===1?'':'s')+'</span></div><div class="vh-list">'+pastB.map(function(b){
-    return '<div class="vh-row">'+provPics(b,'sm')+'<div class="vh-bd"><b>'+esc(svcLabel(b))+'</b><small>'+fmtD(b.date)+' · '+esc(b.pref==='any'?'Tam or Rory Skopek, NP':provName(b.provider))+'</small></div><span class="vh-st">Completed</span></div>'}).join('')+'</div></div>'}
+  if(pastB.length){
+    var grpOrder=[],grpMap={};
+    pastB.forEach(function(b){
+      var k=b.pref==='any'?'any':(b.provider||'tam');
+      if(!grpMap[k]){grpMap[k]={key:k,name:(b.pref==='any'?'Tam or Rory Skopek, NP':provName(b.provider)),sample:b,items:[]};grpOrder.push(grpMap[k]);}
+      grpMap[k].items.push(b);
+    });
+    h+='<div class="pt-card pt-hist"><div class="pk-head"><h2>Visit history</h2><span class="pk-count">'+pastB.length+' private appointment'+(pastB.length===1?'':'s')+'</span></div><div class="vh-groups">'+grpOrder.map(function(g){
+      return '<div class="vh-group"><div class="vh-ghead"><div class="vh-gav">'+provPics(g.sample,'sm')+'</div><div class="vh-gmeta"><b>'+esc(g.name)+'</b><small>'+g.items.length+' completed '+(g.items.length===1?'visit':'visits')+'</small></div></div><div class="vh-grows">'+g.items.map(function(b){
+        return '<div class="vh-grow"><div class="vh-gbd"><b>'+esc(svcLabel(b))+'</b><small>'+fmtD(b.date)+'</small></div><span class="vh-st">Completed</span></div>';
+      }).join('')+'</div></div>';
+    }).join('')+'</div></div>';
+  }
   if(p.preferences){var prf=p.preferences;h+='<div class="pt-card pt-prefs"><h2>Saved preferences</h2><div class="sp-grid">'+
     (prf.provider?'<div><span>Preferred provider</span><b>'+esc(provName(prf.provider))+'</b></div>':'')+
     (prf.time?'<div><span>Preferred time</span><b>'+esc(prf.time)+'</b></div>':'')+
