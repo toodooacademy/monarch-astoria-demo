@@ -1,10 +1,48 @@
-/* Elegant fine-plaster background texture in the existing warm cream palette. Subtle, light mode only. */
-:root{
---tx-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.34 0 0 0 0 0.30 0 0 0 0 0.23 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
---tx-plaster:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.008' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.39 0 0 0 0 0.29 0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
-body{background-color:#fff}
-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:var(--tx-plaster),var(--tx-grain);background-size:760px 760px,240px 240px;opacity:.045;mix-blend-mode:multiply}
-body>main,body>footer{position:relative;z-index:1}
-main>section,footer.ftr{position:relative}
-main>section:not(.tint):not(.bx-est):not(.bx-trust):not(.greviews):not(.band):not(.phero):not(.hero){background-color:transparent}
-.hero,.phero,.band,.greviews{background-color:transparent}
+/* Elegant warm limewash / fine-plaster background texture in Monarch Astoria's warm cream & stone palette. */
+body {
+  background-color: #f4efe7;
+  background-image: url("./img/limewash-bg.jpg");
+  background-repeat: repeat;
+  background-size: 640px 640px;
+  background-attachment: scroll;
+}
+
+/* Let the limewash plaster wall flow continuously across sections, with soft translucent section tints */
+main > section,
+footer.ftr {
+  position: relative;
+}
+
+.hero,
+.phero,
+.band,
+.greviews,
+main > section:not(.tint):not(.bx-est):not(.bx-trust) {
+  background-color: transparent !important;
+}
+
+main > section.tint,
+main > section.bx-est,
+main > section.bx-trust {
+  background-color: rgba(235, 226, 212, 0.36) !important;
+}
+
+/* Keep cards crisp white & elevated above the limewash texture */
+.card,
+.tcard,
+.rcard,
+.bx-est-tile,
+.bx-est-summary,
+.bx-faq-item,
+.bx-np-card,
+.bx-rev-card,
+.bx-pillar {
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 14px rgba(58, 46, 30, 0.045);
+}
+
+@media (max-width: 720px) {
+  body {
+    background-size: 420px 420px;
+  }
+}
