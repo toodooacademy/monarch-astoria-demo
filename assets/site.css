@@ -244,3 +244,16 @@ section{padding:64px 0}
 html, body, button, a, input, select, textarea, label, [role="button"], .ma-est-tile {
   touch-action: manipulation;
 }
+
+/* Condensed mobile & desktop footer */
+.ftr{background:rgba(235,226,212,.42);padding:26px 0 96px;font-size:.84rem;line-height:1.45;color:var(--mut)}
+@media(min-width:860px){.ftr{padding:30px 0}}
+.ftr .wrap{display:grid;gap:14px}
+@media(min-width:760px){.ftr .wrap{grid-template-columns:1.2fr 1fr 1.1fr;gap:20px;align-items:start}}
+.ftr h4{color:var(--ink);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+.ftr p{margin:0 0 2px}
+.ftr img.logo{width:110px;margin-bottom:6px}
+.ftr .wrap>div:nth-child(3) h4{display:none}
+.ftr .wrap>div:nth-child(3) p{display:inline-block;margin:0 12px 4px 0;font-size:.78rem;opacity:.85}
+.ftr .social{margin-top:8px;gap:10px}
+.ftr .credit{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;margin-top:2px;font-size:.74rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
