@@ -10,8 +10,8 @@ function pub(){return C.journal().filter(function(a){return a.published!==false}
 var COVERS={j1:1,j2:1,j3:1,j4:1,j5:1,j6:1,j7:1,j8:1,j9:1,j10:1,j11:1,j12:1,j13:1,j14:1,j15:1,j16:1,j17:1,j18:1,j19:1,j20:1};
 var PRESETS={'extra-01-hydration-serum':1,'extra-02-natural-glow':1,'extra-03-botanical-apothecary':1,'extra-04-calm-treatment-room':1,'extra-05-peptide-wellness':1,'extra-06-calm-aftercare':1};
 function img(a){var c=a&&a.customImage;if(typeof c==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(c))return c;
-  var pc=a&&a.cover;if(pc&&PRESETS[pc])return '../assets/img/journal/'+pc+'.svg';
-  var id=String(a&&a.id||'');return '../assets/img/journal/'+(COVERS[id]?id:'cover')+'.svg'}
+  var pc=a&&a.cover;if(pc&&PRESETS[pc])return '../assets/img/journal/'+pc+'.jpg?v=p20';
+  var id=String(a&&a.id||'');return '../assets/img/journal/'+(COVERS[id]?id:'cover')+'.jpg?v=p20'}
 function idx(a,all){for(var i=0;i<all.length;i++)if(all[i].id===a.id)return i;return 0}
 function no(a,all){var i=idx(a,all);return String(i+1).padStart(2,'0')}
 function embed(u){var m;

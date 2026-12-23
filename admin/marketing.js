@@ -231,10 +231,10 @@ var JR_PRESETS=[['extra-01-hydration-serum','Hydration & Serum'],['extra-02-natu
 var JR_ART={j1:1,j2:1,j3:1,j4:1,j5:1,j6:1,j7:1,j8:1,j9:1,j10:1,j11:1,j12:1,j13:1,j14:1,j15:1,j16:1,j17:1,j18:1,j19:1,j20:1};
 var jrPending='';
 function jrIsImg(v){return typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)}
-function jrArt(id,cover){if(cover&&JR_PRESETS.some(function(p){return p[0]===cover}))return '../assets/img/journal/'+cover+'.svg';id=String(id||'');return '../assets/img/journal/'+(JR_ART[id]?id:'cover')+'.svg'}
+function jrArt(id,cover){if(cover&&JR_PRESETS.some(function(p){return p[0]===cover}))return '../assets/img/journal/'+cover+'.jpg?v=p20';id=String(id||'');return '../assets/img/journal/'+(JR_ART[id]?id:'cover')+'.jpg?v=p20'}
 function jrTopSrc(a){return jrIsImg(a&&a.customImage)?a.customImage:jrArt(a&&a.id,a&&a.cover)}
 function jrTopBox(a){var custom=jrIsImg(jrPending);
-  return '<div class="jr-top" id="jrTop"><div class="jr-top-head"><b>Top article image</b><small id="jrTopState">'+(custom?'Uploaded photo':'Cover illustration')+'</small></div>'+
+  return '<div class="jr-top" id="jrTop"><div class="jr-top-head"><b>Top article image</b><small id="jrTopState">'+(custom?'Uploaded photo':'Cover artwork')+'</small></div>'+
    '<div class="jr-top-prev"><img id="jrTopPrev" src="'+esc(custom?jrPending:jrArt(a.id,a.cover))+'" alt="Top article image preview"></div>'+
    '<input type="file" id="jrTopFile" accept="image/*" hidden>'+
    '<div class="jr-top-acts"><button type="button" class="btn gold sm" id="jrTopPick">'+(custom?'Replace image':'Upload top image')+'</button>'+
@@ -248,7 +248,7 @@ function jrCompress(file,cb){var rd=new FileReader();rd.onerror=function(){cb(nu
 function jrPaintTop(){var prev=document.getElementById('jrTopPrev');if(!prev)return;var custom=jrIsImg(jrPending);
   var sel=document.getElementById('jrCover'),id=sel?sel.dataset.id:'';
   prev.src=custom?jrPending:jrArt(id,sel?sel.value:'');
-  document.getElementById('jrTopState').textContent=custom?'Uploaded photo':'Cover illustration';
+  document.getElementById('jrTopState').textContent=custom?'Uploaded photo':'Cover artwork';
   var pk=document.getElementById('jrTopPick');pk.textContent=custom?'Replace image':'Upload top image';
   document.getElementById('jrTopRemove').hidden=!custom}
 
