@@ -287,3 +287,13 @@ html.pin-locked #pin-gate{min-height:100vh;min-height:100dvh;display:flex;align-
 
 .mail-prev-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mail-prev-b .btn{text-decoration:none}
+
+/* Mobile sidebar drawer: keep scroll inside the drawer (iOS Safari scroll chaining fix) */
+#sideBackdrop{position:fixed;inset:0;z-index:29;background:transparent;touch-action:none;overscroll-behavior:none;-webkit-overflow-scrolling:auto}
+#sideBackdrop[hidden]{display:none!important}
+@media(max-width:899px){
+ .side{height:100vh;height:100dvh;bottom:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .side nav,.side #tabs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+ .side.open::after{content:"";position:fixed;top:0;bottom:0;left:100%;width:100vw;touch-action:none;overscroll-behavior:none}
+}
+body.side-locked{overflow:hidden;overscroll-behavior:none}

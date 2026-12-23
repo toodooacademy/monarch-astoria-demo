@@ -426,3 +426,31 @@ window.addEventListener('storage',function(){render();var c=null;try{c=sessionSt
 window.addEventListener('ma-unlocked',function(){try{render()}catch(e){try{console.warn('Admin unlock render failed',e)}catch(x){}}});
 if(!document.documentElement.classList.contains('auth-locked')){try{render()}catch(e){try{console.warn('Admin initial render failed',e)}catch(x){}}}
 })();
+/* Mobile sidebar drawer scroll lock: freeze the page behind the open drawer and restore its scroll position on close. */
+(function(){
+  var side=document.getElementById('side'); if(!side||!('MutationObserver' in window))return;
+  var mq=window.matchMedia('(max-width:899px)'), locked=false, y=0, bd=null;
+  function backdrop(on){
+    if(on&&!bd){bd=document.createElement('div');bd.id='sideBackdrop';bd.setAttribute('aria-hidden','true');document.body.appendChild(bd);
+      bd.addEventListener('click',function(){side.classList.remove('open')});
+      bd.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});}
+    if(bd)bd.hidden=!on;
+  }
+  function lock(){
+    if(locked)return;
+    y=window.scrollY||window.pageYOffset||0;
+    var s=document.body.style;s.position='fixed';s.top=(-y)+'px';s.left='0';s.right='0';s.width='100%';
+    document.body.classList.add('side-locked');backdrop(true);locked=true;
+  }
+  function unlock(){
+    if(!locked)return;
+    var s=document.body.style;s.position='';s.top='';s.left='';s.right='';s.width='';
+    document.body.classList.remove('side-locked');backdrop(false);locked=false;
+    window.scrollTo(0,y);
+  }
+  function sync(){ if(side.classList.contains('open')&&mq.matches)lock(); else unlock(); }
+  new MutationObserver(sync).observe(side,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',sync);
+  if(mq.addEventListener)mq.addEventListener('change',sync); else if(mq.addListener)mq.addListener(sync);
+  sync();
+})();
