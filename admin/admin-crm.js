@@ -552,6 +552,7 @@ function initAuthGate(){
     setL1(null);
     lockVault(true);
     root.classList.add('auth-locked');
+    var sd=document.getElementById('side');if(sd)sd.classList.remove('open'); /* close mobile drawer so its backdrop/scroll lock don't cover the sign-in screen */
     showStep(1);
     toast('Signed out of Admin');
   }
